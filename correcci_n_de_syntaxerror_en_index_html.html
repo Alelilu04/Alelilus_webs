@@ -1,0 +1,2538 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KINETIC // PC & TECH</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    @keyframes orbitPulse {
+      0%, 100% { transform: scale(1); opacity: 0.7; }
+      50% { transform: scale(1.45); opacity: 1; }
+    }
+    @keyframes waveBar {
+      0%, 100% { transform: scaleY(0.35); }
+      50% { transform: scaleY(1); }
+    }
+    @keyframes driftChip {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    @keyframes gearOrbitA {
+      0%, 100% { transform: translate(0px, 0px) rotate(-6deg); }
+      50% { transform: translate(16px, 12px) rotate(6deg); }
+    }
+    @keyframes gearOrbitB {
+      0%, 100% { transform: translate(0px, 0px) rotate(5deg); }
+      50% { transform: translate(-18px, 10px) rotate(-5deg); }
+    }
+    @keyframes gearOrbitC {
+      0%, 100% { transform: translate(0px, 0px) rotate(-4deg); }
+      50% { transform: translate(12px, -14px) rotate(7deg); }
+    }
+    @keyframes sectionEnter {
+      0% { opacity: 0; transform: translateY(8px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes trailFade {
+      0% { opacity: 0.85; transform: translate(-50%, -50%) scale(0.75); }
+      100% { opacity: 0; transform: translate(-50%, -68%) scale(1.25); }
+    }
+    @keyframes panelSway {
+      0%, 100% { transform: translate3d(0, 0px, 0); }
+      50% { transform: translate3d(0, -2px, 0); }
+    }
+    @keyframes pillGlide {
+      0%, 100% { transform: translate3d(0, 0px, 0); }
+      50% { transform: translate3d(2.5px, 0, 0); }
+    }
+    @keyframes rgbShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    @keyframes navHoverFloat {
+      0%, 100% { transform: translate3d(0, 0px, 0) scale(1); }
+      50% { transform: translate3d(0, -1.5px, 0) scale(1.01); }
+    }
+    @keyframes ringPulse {
+      0% { opacity: 0.9; transform: translate(-50%, -50%) scale(0.35); }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(1.9); }
+    }
+    @keyframes iconWiggle {
+      0%, 100% { transform: rotate(0deg) translate3d(0, 0px, 0); }
+      25% { transform: rotate(-4deg) translate3d(0, -1.5px, 0); }
+      75% { transform: rotate(4deg) translate3d(0, 1.5px, 0); }
+    }
+    @keyframes peripheralTrailPop {
+      0% { opacity: 0.95; transform: translate(-50%, -50%) scale(0.55) rotate(-14deg); }
+      55% { opacity: 0.85; transform: translate(-50%, -78%) scale(1.12) rotate(10deg); }
+      100% { opacity: 0; transform: translate(-50%, -108%) scale(0.85) rotate(22deg); }
+    }
+    @keyframes clickStarBurst {
+      0% { opacity: 0.95; transform: translate(-50%, -50%) scale(0.3) rotate(0deg); }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(1.65) rotate(65deg); }
+    }
+    @keyframes textDrift {
+      0%, 100% { transform: translate3d(0, 0px, 0); }
+      50% { transform: translate3d(1.5px, 0, 0); }
+    }
+    @keyframes inputPulse {
+      0%, 100% { transform: translate3d(0, 0px, 0); }
+      50% { transform: translate3d(0, -1px, 0); }
+    }
+    .animate-float-slow { animation: floatSlow 4.2s ease-in-out infinite; }
+    .orbit-dot { animation: orbitPulse 1.9s ease-in-out infinite; }
+    .wave-bar { animation: waveBar 1.15s ease-in-out infinite; transform-origin: bottom; }
+    .drift-chip { animation: driftChip 3.2s ease-in-out infinite; }
+    .gear-orbit-a { animation: gearOrbitA 7.5s ease-in-out infinite; }
+    .gear-orbit-b { animation: gearOrbitB 8.8s ease-in-out infinite; }
+    .gear-orbit-c { animation: gearOrbitC 6.9s ease-in-out infinite; }
+    .section-enter { animation: sectionEnter 0.22s ease-out both; }
+    .trail-burst { animation: trailFade 0.65s ease-out forwards; }
+    .ring-burst { animation: ringPulse 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .peripheral-trail-item { animation: peripheralTrailPop 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .click-star-burst { animation: clickStarBurst 0.52s ease-out forwards; }
+    .card-motion { animation: panelSway 6.2s ease-in-out infinite; transition: transform 0.18s ease, border-color 0.18s ease; will-change: transform; }
+    .card-motion:hover { transform: translate3d(0, -3px, 0) scale(1.008); }
+    .btn-motion { animation: navHoverFloat 5.4s ease-in-out infinite; transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), filter 0.18s ease; will-change: transform; }
+    .btn-motion:hover { transform: translate3d(0, -1.5px, 0) scale(1.015); filter: brightness(1.06); }
+    .btn-motion:active { transform: scale(0.96); }
+    .icon-motion { display: inline-block; animation: iconWiggle 3.6s ease-in-out infinite; will-change: transform; }
+    .tag-glide { animation: pillGlide 3.8s ease-in-out infinite; will-change: transform; }
+    .text-motion { display: inline-block; animation: textDrift 5.2s ease-in-out infinite; will-change: transform; }
+    .field-motion { transition: border-color 0.18s ease, box-shadow 0.18s ease; }
+    .ultra-8k-img {
+      image-rendering: -webkit-optimize-contrast;
+      image-rendering: high-quality;
+      backface-visibility: hidden;
+    }
+    .rgb-bar {
+      background: linear-gradient(90deg, #1e3a8a, #6b21a8, #f97316, #6b21a8, #1e3a8a);
+      background-size: 250% 100%;
+      animation: rgbShift 7s ease infinite;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased selection:bg-orange-500 selection:text-white overflow-x-hidden">
+  <div id="root"></div>
+  <script type="text/babel">
+    const { useState, useEffect, useMemo, useRef } = React;
+
+    // Banco fotográfico real en máxima resolución (8K UHD) con respaldo automático
+    const to8kUrl = (url) =>
+      url
+        .replace(/([?&])w=\d+/i, '$1w=3840')
+        .replace(/([?&])q=\d+/i, '$1q=95');
+
+    const PHOTO_BANK = {
+      pcGaming: [
+        'https://images.unsplash.com/photo-1587202372775-e229f172b9d7?auto=format&fit=crop&w=3840&q=95',
+        'https://images.unsplash.com/photo-1593640408182-31c70c8268f5?auto=format&fit=crop&w=3840&q=95',
+        'https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=3840&q=95',
+        'https://images.unsplash.com/photo-1624705002806-5d72df19c3ad?auto=format&fit=crop&w=3840&q=95',
+      ],
+      workstation: [
+        'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=3840&q=95',
+        'https://images.unsplash.com/photo-1555680202-c86f0e12f086?auto=format&fit=crop&w=3840&q=95',
+        'https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?auto=format&fit=crop&w=3840&q=95',
+        'https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=3840&q=95',
+      ],
+      laptop: [
+        'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=3840&q=95',
+        'https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=3840&q=95',
+      ],
+      phone: [
+        'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=3840&q=95',
+        'https://images.unsplash.com/photo-1598327105666-5b89351aff97?auto=format&fit=crop&w=3840&q=95',
+      ],
+      tablet: [
+        'https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?auto=format&fit=crop&w=3840&q=95',
+        'https://images.unsplash.com/photo-1585790050230-5dd28404ccb9?auto=format&fit=crop&w=3840&q=95',
+      ],
+      tv: [
+        'https://images.unsplash.com/photo-1593359677879-a4bb92f829d1?auto=format&fit=crop&w=3840&q=95',
+        'https://images.unsplash.com/photo-1461151304267-38535e780c79?auto=format&fit=crop&w=3840&q=95',
+      ],
+      ereader: [
+        'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?auto=format&fit=crop&w=3840&q=95',
+        'https://images.unsplash.com/photo-1512820790803-83ca734da794?auto=format&fit=crop&w=3840&q=95',
+      ],
+      peripherals: [
+        'https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=3840&q=95',
+        'https://images.unsplash.com/photo-1615663245857-ac93bb7c39e7?auto=format&fit=crop&w=3840&q=95',
+        'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=3840&q=95',
+      ],
+      parts: [
+        'https://images.unsplash.com/photo-1591488320449-011701bb6704?auto=format&fit=crop&w=3840&q=95',
+        'https://images.unsplash.com/photo-1562976540-1502c2145186?auto=format&fit=crop&w=3840&q=95',
+      ],
+      workshop: [
+        'https://images.unsplash.com/photo-1581092921461-eab62e97a780?auto=format&fit=crop&w=3840&q=95',
+        'https://images.unsplash.com/photo-1531403009284-440f080d1e12?auto=format&fit=crop&w=3840&q=95',
+      ],
+    };
+
+    const fallbackPhoto = (label = 'KINETIC') =>
+      `https://placehold.co/3840x2160/0f172a/f97316?text=${encodeURIComponent(label.slice(0, 24))}`;
+
+    // 3.000 perfiles visuales distintos para PCs sobre fotografía real en 8K con encuadres variados
+    const UNIQUE_3000_PC_PROFILES = Array.from({ length: 3000 }, (_, idx) => {
+      const pool = idx % 2 === 0 ? PHOTO_BANK.pcGaming : PHOTO_BANK.workstation;
+      const src = to8kUrl(pool[idx % pool.length]);
+      const scales = [1.0, 1.04, 1.08, 1.06];
+      const positions = ['center center', 'left center', 'right center', 'center top', 'center bottom'];
+      const filters = [
+        'contrast(1.06) saturate(1.08) sharpen(1)',
+        'contrast(1.1) saturate(1.14) hue-rotate(8deg)',
+        'contrast(1.08) saturate(1.12) hue-rotate(-10deg)',
+        'brightness(1.04) contrast(1.09) saturate(1.1)',
+      ];
+      return {
+        src,
+        scale: scales[idx % scales.length],
+        position: positions[idx % positions.length],
+        filter: filters[idx % filters.length],
+        serial: `KN-8K-${String(idx + 1).padStart(4, '0')}`,
+      };
+    });
+
+    const getPcPhotoStyle = (index = 0) => {
+      const profile = UNIQUE_3000_PC_PROFILES[Math.abs(index) % UNIQUE_3000_PC_PROFILES.length];
+      return {
+        src: profile.src,
+        serial: profile.serial,
+        style: {
+          transform: `scale(${profile.scale})`,
+          objectPosition: profile.position,
+          filter: profile.filter,
+        },
+      };
+    };
+
+    const BrandLogo = () => (
+      <div className="flex items-center gap-3 select-none">
+        <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-blue-950 via-purple-950 to-orange-600 p-[2px] shadow-md animate-float-slow">
+          <div className="w-full h-full rounded-[14px] bg-slate-950 flex items-center justify-center">
+            <svg viewBox="0 0 32 32" className="w-6 h-6" fill="none">
+              <path d="M7 7L17 16L7 25" stroke="#f97316" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
+              <path d="M16 7L26 16L16 25" stroke="#8b5cf6" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </div>
+        </div>
+        <div className="leading-tight">
+          <div className="font-black tracking-tight text-base sm:text-lg bg-gradient-to-r from-blue-400 via-purple-400 to-orange-400 bg-clip-text text-transparent">
+            KINETIC // PC & TECH
+          </div>
+          <div className="text-[10px] font-bold tracking-widest uppercase text-slate-400">
+            Hardware · IA · Talleres
+          </div>
+        </div>
+      </div>
+    );
+
+    const SafeImg = ({ src, alt, className = '', style = {}, fallbackText = 'KINETIC' }) => {
+      const ultraSrc = src ? to8kUrl(src) : fallbackPhoto(fallbackText);
+      const [imgSrc, setImgSrc] = useState(ultraSrc);
+      useEffect(() => {
+        setImgSrc(ultraSrc);
+      }, [ultraSrc, fallbackText]);
+
+      return (
+        <img
+          src={imgSrc}
+          alt={alt}
+          style={style}
+          loading="lazy"
+          decoding="sync"
+          onError={() => setImgSrc(fallbackPhoto(fallbackText))}
+          className={`ultra-8k-img w-full h-full object-cover transition-transform duration-300 ${className}`}
+        />
+      );
+    };
+
+    const TabMotionStrip = ({ tag, accent = 'orange' }) => {
+      const badgeStyles = {
+        orange: 'bg-orange-500/15 text-orange-300 border-orange-500/35',
+        purple: 'bg-purple-500/15 text-purple-300 border-purple-500/35',
+        blue: 'bg-blue-500/15 text-blue-300 border-blue-500/35',
+      };
+      return (
+        <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-slate-900/75">
+          <div className="flex items-center gap-2.5">
+            <span className="w-2.5 h-2.5 rounded-full bg-orange-400 orbit-dot" />
+            <span className={`tag-glide px-2.5 py-0.5 rounded-full border text-[11px] font-extrabold tracking-wide ${badgeStyles[accent] || badgeStyles.orange}`}>
+              {tag}
+            </span>
+          </div>
+          <div className="flex items-center gap-1 h-4">
+            {[0, 1, 2, 3, 4].map((b) => (
+              <span
+                key={b}
+                style={{ animationDelay: `${b * 0.16}s` }}
+                className="w-1 h-4 rounded-full bg-gradient-to-t from-blue-500 via-purple-500 to-orange-400 wave-bar"
+              />
+            ))}
+          </div>
+        </div>
+      );
+    };
+
+    const FloatingPeripheralsStage = ({ enabled, pointer }) => {
+      if (!enabled) return null;
+      const px = pointer.x * 22;
+      const py = pointer.y * 18;
+
+      return (
+        <div className="pointer-events-none fixed inset-0 z-20 overflow-hidden select-none">
+          {/* Teclado mecánico grande en movimiento */}
+          <div
+            style={{ transform: `translate3d(${px * 0.8}px, ${py * 0.8}px, 0)` }}
+            className="hidden sm:block absolute top-24 left-5 gear-orbit-a opacity-50"
+          >
+            <div className="w-36 h-20 rounded-2xl border border-orange-400/40 bg-slate-900/95 p-2.5 shadow-xl">
+              <div className="grid grid-cols-6 gap-1 h-full">
+                {Array.from({ length: 12 }).map((_, i) => (
+                  <span
+                    key={i}
+                    className={`rounded-md ${
+                      i % 3 === 0 ? 'bg-orange-500/45' : i % 2 === 0 ? 'bg-purple-500/35' : 'bg-blue-500/35'
+                    }`}
+                  />
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Ratón gaming grande en movimiento */}
+          <div
+            style={{ transform: `translate3d(${-px * 0.9}px, ${py * 0.7}px, 0)` }}
+            className="hidden sm:block absolute top-44 right-6 gear-orbit-b opacity-50"
+          >
+            <div className="w-20 h-32 rounded-[36px] border border-purple-400/45 bg-slate-900/95 flex flex-col items-center pt-3 shadow-xl">
+              <div className="w-2 h-6 rounded-full bg-orange-400 animate-pulse" />
+              <div className="mt-4 w-9 h-12 rounded-full bg-gradient-to-b from-blue-500/30 to-purple-500/30" />
+            </div>
+          </div>
+
+          {/* Cascos / auriculares grandes en movimiento */}
+          <div
+            style={{ transform: `translate3d(${px * 0.65}px, ${-py * 0.85}px, 0)` }}
+            className="hidden md:block absolute bottom-16 left-10 gear-orbit-c opacity-55"
+          >
+            <div className="flex items-end gap-1.5">
+              <div className="w-7 h-16 rounded-2xl bg-gradient-to-b from-blue-600/50 to-purple-700/50 border border-purple-300/40" />
+              <div className="w-16 h-12 rounded-t-full border-t-4 border-x-4 border-orange-400/55 mb-5" />
+              <div className="w-7 h-16 rounded-2xl bg-gradient-to-b from-purple-700/50 to-orange-600/50 border border-orange-300/40" />
+            </div>
+          </div>
+        </div>
+      );
+    };
+
+    const BASE_PCS = [
+      {
+        id: 'pc-apex-4k',
+        name: 'KINETIC APEX X90 // 4K ULTRA',
+        role: 'Gaming 4K · Ray Tracing · Streaming',
+        price: 2690,
+        fps1440: 185,
+        aiScore: 96,
+        photoIndex: 1,
+        partsSummary: ['Ryzen 9 9950X', 'RTX 5080 16GB', '64GB DDR5', '2TB Gen5 NVMe'],
+      },
+      {
+        id: 'pc-studio-ai',
+        name: 'KINETIC STUDIO PRO // IA & 3D',
+        role: 'Render 3D · IA Local · Montaje 8K',
+        price: 3150,
+        fps1440: 162,
+        aiScore: 99,
+        photoIndex: 12,
+        partsSummary: ['Core Ultra 9 285K', 'RTX 5080 16GB', '96GB DDR5', '4TB NVMe'],
+      },
+      {
+        id: 'pc-esports-240',
+        name: 'KINETIC PULSE // ESPORTS 240HZ',
+        role: 'Competitivo · Alta fluidez · Silencioso',
+        price: 1590,
+        fps1440: 230,
+        aiScore: 84,
+        photoIndex: 25,
+        partsSummary: ['Ryzen 7 9800X3D', 'RTX 5070 12GB', '32GB DDR5', '1TB NVMe'],
+      },
+      {
+        id: 'pc-compact-lab',
+        name: 'KINETIC MINI LAB // ESCRITORIO',
+        role: 'Programación · Oficina · Bajo consumo',
+        price: 1090,
+        fps1440: 118,
+        aiScore: 79,
+        photoIndex: 40,
+        partsSummary: ['Ryzen 7 8700G', 'Gráficos Radeon', '32GB DDR5', '1TB NVMe'],
+      },
+    ];
+
+    const PC_CATEGORIES = [
+      {
+        id: 'cpu',
+        label: '1. Procesador (CPU)',
+        parts: [
+          { id: 'cpu-r5-9600x', name: 'AMD Ryzen 5 9600X', price: 259, fpsBoost: 12, aiBoost: 6, photo: PHOTO_BANK.parts[0] },
+          { id: 'cpu-r7-9800x3d', name: 'AMD Ryzen 7 9800X3D', price: 489, fpsBoost: 34, aiBoost: 10, photo: PHOTO_BANK.parts[0] },
+          { id: 'cpu-r9-9950x', name: 'AMD Ryzen 9 9950X', price: 649, fpsBoost: 28, aiBoost: 22, photo: PHOTO_BANK.parts[0] },
+          { id: 'cpu-u7-265k', name: 'Intel Core Ultra 7 265K', price: 419, fpsBoost: 22, aiBoost: 16, photo: PHOTO_BANK.parts[1] },
+          { id: 'cpu-u9-285k', name: 'Intel Core Ultra 9 285K', price: 619, fpsBoost: 27, aiBoost: 24, photo: PHOTO_BANK.parts[1] },
+          { id: 'cpu-tr-7960x', name: 'AMD Threadripper 7960X', price: 1490, fpsBoost: 30, aiBoost: 32, photo: PHOTO_BANK.parts[0] },
+        ],
+      },
+      {
+        id: 'motherboard',
+        label: '2. Placa Base',
+        parts: [
+          { id: 'mb-b650-tuf', name: 'ASUS TUF GAMING B650-PLUS', price: 189, fpsBoost: 2, aiBoost: 2, photo: PHOTO_BANK.parts[1] },
+          { id: 'mb-x870e-carbon', name: 'MSI MPG X870E CARBON WIFI', price: 449, fpsBoost: 5, aiBoost: 5, photo: PHOTO_BANK.parts[1] },
+          { id: 'mb-z890-pro', name: 'GIGABYTE Z890 AORUS PRO', price: 359, fpsBoost: 4, aiBoost: 4, photo: PHOTO_BANK.parts[1] },
+          { id: 'mb-b850-itx', name: 'ASRock B850I Lightning ITX', price: 249, fpsBoost: 3, aiBoost: 2, photo: PHOTO_BANK.parts[1] },
+        ],
+      },
+      {
+        id: 'ram',
+        label: '3. Memoria RAM',
+        parts: [
+          { id: 'ram-32-6000', name: '32GB DDR5 6000MHz CL30', price: 119, fpsBoost: 8, aiBoost: 6, photo: PHOTO_BANK.parts[0] },
+          { id: 'ram-64-6400', name: '64GB DDR5 6400MHz CL32', price: 219, fpsBoost: 12, aiBoost: 14, photo: PHOTO_BANK.parts[0] },
+          { id: 'ram-96-6400', name: '96GB DDR5 6400MHz (2x48GB)', price: 329, fpsBoost: 14, aiBoost: 20, photo: PHOTO_BANK.parts[0] },
+          { id: 'ram-128-ecc', name: '128GB DDR5 Workstation Kit', price: 469, fpsBoost: 15, aiBoost: 26, photo: PHOTO_BANK.parts[0] },
+        ],
+      },
+      {
+        id: 'gpu',
+        label: '4. Tarjeta Gráfica (GPU)',
+        parts: [
+          { id: 'gpu-4060ti', name: 'GeForce RTX 4060 Ti 16GB', price: 459, fpsBoost: 38, aiBoost: 14, photo: PHOTO_BANK.parts[0] },
+          { id: 'gpu-5070', name: 'GeForce RTX 5070 12GB', price: 629, fpsBoost: 68, aiBoost: 24, photo: PHOTO_BANK.parts[0] },
+          { id: 'gpu-5080', name: 'GeForce RTX 5080 16GB', price: 1149, fpsBoost: 105, aiBoost: 38, photo: PHOTO_BANK.parts[0] },
+          { id: 'gpu-5090', name: 'GeForce RTX 5090 32GB', price: 2199, fpsBoost: 145, aiBoost: 55, photo: PHOTO_BANK.parts[0] },
+          { id: 'gpu-rx7900xtx', name: 'Radeon RX 7900 XTX 24GB', price: 969, fpsBoost: 96, aiBoost: 22, photo: PHOTO_BANK.parts[1] },
+        ],
+      },
+      {
+        id: 'storage',
+        label: '5. Almacenamiento NVMe / SSD',
+        parts: [
+          { id: 'ssd-1tb-g4', name: '1TB NVMe PCIe 4.0 (7.400 MB/s)', price: 79, fpsBoost: 2, aiBoost: 3, photo: PHOTO_BANK.parts[1] },
+          { id: 'ssd-2tb-g4', name: '2TB NVMe PCIe 4.0 Pro', price: 139, fpsBoost: 3, aiBoost: 5, photo: PHOTO_BANK.parts[1] },
+          { id: 'ssd-4tb-g5', name: '4TB NVMe PCIe 5.0 (14.000 MB/s)', price: 349, fpsBoost: 5, aiBoost: 10, photo: PHOTO_BANK.parts[1] },
+          { id: 'ssd-8tb-raid', name: '8TB Almacenamiento NVMe Dual', price: 589, fpsBoost: 6, aiBoost: 12, photo: PHOTO_BANK.parts[1] },
+        ],
+      },
+      {
+        id: 'cooler',
+        label: '6. Refrigeración',
+        parts: [
+          { id: 'cool-air-dual', name: 'Disipador Doble Torre silencioso', price: 59, fpsBoost: 2, aiBoost: 2, photo: PHOTO_BANK.parts[0] },
+          { id: 'cool-aio-240', name: 'RL Líquida AIO 240mm ARGB', price: 109, fpsBoost: 5, aiBoost: 4, photo: PHOTO_BANK.parts[0] },
+          { id: 'cool-aio-360-lcd', name: 'RL Líquida AIO 360mm Pantalla LCD', price: 199, fpsBoost: 8, aiBoost: 7, photo: PHOTO_BANK.parts[0] },
+          { id: 'cool-custom', name: 'Circuito Líquido Alto Flujo', price: 329, fpsBoost: 10, aiBoost: 9, photo: PHOTO_BANK.parts[0] },
+        ],
+      },
+      {
+        id: 'psu',
+        label: '7. Fuente de Alimentación',
+        parts: [
+          { id: 'psu-750g', name: '750W 80+ Gold ATX 3.1', price: 109, fpsBoost: 1, aiBoost: 2, photo: PHOTO_BANK.parts[1] },
+          { id: 'psu-850g', name: '850W 80+ Gold ATX 3.1 PCIe 5.1', price: 139, fpsBoost: 2, aiBoost: 3, photo: PHOTO_BANK.parts[1] },
+          { id: 'psu-1000p', name: '1000W 80+ Platinum Modular', price: 189, fpsBoost: 3, aiBoost: 4, photo: PHOTO_BANK.parts[1] },
+          { id: 'psu-1200p', name: '1200W 80+ Platinum Workstation', price: 249, fpsBoost: 4, aiBoost: 5, photo: PHOTO_BANK.parts[1] },
+        ],
+      },
+      {
+        id: 'case',
+        label: '8. Chasis / Torre',
+        parts: [
+          { id: 'case-airflow', name: 'Torre Mesh Alto Flujo Negra', price: 99, fpsBoost: 3, aiBoost: 2, photo: PHOTO_BANK.pcGaming[0] },
+          { id: 'case-pano', name: 'Chasis Cristal Panorámico Dual', price: 149, fpsBoost: 3, aiBoost: 3, photo: PHOTO_BANK.pcGaming[1] },
+          { id: 'case-studio', name: 'Chasis Minimalista Madera/Aluminio', price: 169, fpsBoost: 2, aiBoost: 3, photo: PHOTO_BANK.workstation[0] },
+          { id: 'case-sff', name: 'Chasis Compacto SFF Escritorio', price: 139, fpsBoost: 2, aiBoost: 2, photo: PHOTO_BANK.workstation[1] },
+        ],
+      },
+      {
+        id: 'fans',
+        label: '9. Ventiladores de Caja',
+        parts: [
+          { id: 'fans-3pk', name: 'Pack 3 Ventiladores PWM 120mm', price: 49, fpsBoost: 2, aiBoost: 1, photo: PHOTO_BANK.parts[0] },
+          { id: 'fans-6pk-argb', name: 'Pack 6 Ventiladores ARGB Bajo Ruido', price: 95, fpsBoost: 4, aiBoost: 2, photo: PHOTO_BANK.parts[0] },
+          { id: 'fans-9pk-pro', name: 'Pack 9 Ventiladores Presión Estática', price: 139, fpsBoost: 6, aiBoost: 3, photo: PHOTO_BANK.parts[0] },
+        ],
+      },
+      {
+        id: 'os',
+        label: '10. Sistema Operativo',
+        parts: [
+          { id: 'os-win11-home', name: 'Windows 11 Home (Licencia Digital)', price: 119, fpsBoost: 0, aiBoost: 2, photo: PHOTO_BANK.workstation[2] },
+          { id: 'os-win11-pro', name: 'Windows 11 Pro + Optimización', price: 159, fpsBoost: 2, aiBoost: 4, photo: PHOTO_BANK.workstation[2] },
+          { id: 'os-dual-linux', name: 'Dual Boot Windows 11 Pro + Linux', price: 179, fpsBoost: 2, aiBoost: 6, photo: PHOTO_BANK.workstation[3] },
+        ],
+      },
+      {
+        id: 'monitor',
+        label: '11. Monitor',
+        parts: [
+          { id: 'mon-none', name: 'Sin monitor adicional', price: 0, fpsBoost: 0, aiBoost: 0, photo: PHOTO_BANK.workstation[2] },
+          { id: 'mon-27-180', name: 'Monitor 27" QHD 180Hz IPS', price: 279, fpsBoost: 0, aiBoost: 0, photo: PHOTO_BANK.workstation[2] },
+          { id: 'mon-27-oled', name: 'Monitor 27" QD-OLED 240Hz', price: 699, fpsBoost: 0, aiBoost: 0, photo: PHOTO_BANK.pcGaming[2] },
+          { id: 'mon-34-uw', name: 'Monitor Ultrawide 34" Curvo 175Hz', price: 549, fpsBoost: 0, aiBoost: 0, photo: PHOTO_BANK.workstation[0] },
+        ],
+      },
+      {
+        id: 'peripherals',
+        label: '12. Periféricos',
+        parts: [
+          { id: 'per-none', name: 'Sin periféricos adicionales', price: 0, fpsBoost: 0, aiBoost: 0, photo: PHOTO_BANK.peripherals[0] },
+          { id: 'per-combo-pro', name: 'Teclado Mecánico + Ratón 8K + Alfombrilla', price: 189, fpsBoost: 0, aiBoost: 0, photo: PHOTO_BANK.peripherals[0] },
+          { id: 'per-full-kit', name: 'Kit Completo Teclado + Ratón + Cascos', price: 269, fpsBoost: 0, aiBoost: 0, photo: PHOTO_BANK.peripherals[2] },
+        ],
+      },
+    ];
+
+    const DEFAULT_SELECTED_PARTS = {
+      cpu: PC_CATEGORIES[0].parts[1],
+      motherboard: PC_CATEGORIES[1].parts[0],
+      ram: PC_CATEGORIES[2].parts[0],
+      gpu: PC_CATEGORIES[3].parts[1],
+      storage: PC_CATEGORIES[4].parts[1],
+      cooler: PC_CATEGORIES[5].parts[1],
+      psu: PC_CATEGORIES[6].parts[1],
+      case: PC_CATEGORIES[7].parts[0],
+      fans: PC_CATEGORIES[8].parts[0],
+      os: PC_CATEGORIES[9].parts[1],
+      monitor: PC_CATEGORIES[10].parts[0],
+      peripherals: PC_CATEGORIES[11].parts[0],
+    };
+
+    // 1.000 PCs adicionales con especificación y fotografía única
+    const EXTRA_1000_PCS = Array.from({ length: 1000 }, (_, i) => {
+      const idx = i + 1;
+      const profiles = [
+        { prefix: 'KINETIC FURY', role: 'Gaming Alto FPS', basePrice: 1290, fps: 165, ai: 82, cpu: 'Ryzen 7 9800X3D', gpu: 'RTX 5070 12GB', ram: '32GB DDR5', ssd: '2TB NVMe' },
+        { prefix: 'KINETIC CREATOR', role: 'Edición y Render', basePrice: 2290, fps: 148, ai: 95, cpu: 'Ryzen 9 9950X', gpu: 'RTX 5080 16GB', ram: '64GB DDR5', ssd: '4TB NVMe' },
+        { prefix: 'KINETIC QUANTUM', role: 'IA Local y 4K', basePrice: 3290, fps: 192, ai: 99, cpu: 'Core Ultra 9 285K', gpu: 'RTX 5090 32GB', ram: '96GB DDR5', ssd: '4TB Gen5' },
+        { prefix: 'KINETIC WORK', role: 'Oficina y Desarrollo', basePrice: 890, fps: 95, ai: 74, cpu: 'Core Ultra 7 265K', gpu: 'RTX 4060 Ti 16GB', ram: '32GB DDR5', ssd: '1TB NVMe' },
+      ];
+      const p = profiles[i % profiles.length];
+      return {
+        id: `pc-gen-${idx}`,
+        name: `${p.prefix} #${String(idx).padStart(4, '0')}`,
+        role: p.role,
+        price: p.basePrice + ((i * 35) % 450),
+        fps1440: p.fps + (i % 24),
+        aiScore: Math.min(99, p.ai + (i % 4)),
+        photoIndex: i + 50,
+        partsSummary: [p.cpu, p.gpu, p.ram, p.ssd],
+      };
+    });
+
+    const ALL_PCS = [...BASE_PCS, ...EXTRA_1000_PCS];
+
+    // Catálogo variado: Móviles, Tablets, Teles, Portátiles, Libros Digitales, Periféricos y 500 productos extra
+    const CORE_CATALOG = [
+      { id: 'mov-1', category: 'Móviles', name: 'KINETIC Phone Ultra 256GB', price: 899, spec: 'OLED 120Hz · 5G · Cámara 200MP', photo: PHOTO_BANK.phone[0] },
+      { id: 'mov-2', category: 'Móviles', name: 'KINETIC Phone Air 128GB', price: 549, spec: 'Pantalla 6.3" · Carga rápida · Dual SIM', photo: PHOTO_BANK.phone[1] },
+      { id: 'tab-1', category: 'Tablets', name: 'KINETIC Pad Pro 13" OLED', price: 799, spec: '120Hz · Lápiz táctil · 512GB', photo: PHOTO_BANK.tablet[0] },
+      { id: 'tab-2', category: 'Tablets', name: 'KINETIC Pad Go 11"', price: 349, spec: 'Altavoces estéreo · Batería 12h', photo: PHOTO_BANK.tablet[1] },
+      { id: 'tv-1', category: 'Teles', name: 'KINETIC Vision OLED 55" 4K 144Hz', price: 1199, spec: 'HDMI 2.1 · HDR10+ · Modo Juego', photo: PHOTO_BANK.tv[0] },
+      { id: 'tv-2', category: 'Teles', name: 'KINETIC Vision MiniLED 65" 4K', price: 949, spec: 'Local Dimming · Sonido Dolby', photo: PHOTO_BANK.tv[1] },
+      { id: 'lap-1', category: 'Portátiles', name: 'KINETIC Book 16 RTX Studio', price: 1699, spec: '16" QHD+ 165Hz · 32GB DDR5 · 1TB', photo: PHOTO_BANK.laptop[0] },
+      { id: 'lap-2', category: 'Portátiles', name: 'KINETIC AirBook 14 Ultraligero', price: 1099, spec: '1.15 kg · 16h autonomía · 24GB RAM', photo: PHOTO_BANK.laptop[1] },
+      { id: 'book-1', category: 'Libros Digitales', name: 'KINETIC Reader Paper 7" Luz Cálida', price: 169, spec: 'Tinta electrónica 300 PPP · Antirreflejo', photo: PHOTO_BANK.ereader[0] },
+      { id: 'book-2', category: 'Libros Digitales', name: 'KINETIC NoteBook E-Ink 10.3"', price: 329, spec: 'Notas a mano · PDF y ePub · 4 semanas', photo: PHOTO_BANK.ereader[1] },
+      { id: 'per-1', category: 'Periféricos', name: 'Teclado Mecánico KINETIC 75% Hot-Swap', price: 129, spec: 'Switches lineales · Keycaps PBT · USB-C', photo: PHOTO_BANK.peripherals[0] },
+      { id: 'per-2', category: 'Periféricos', name: 'Ratón Inalámbrico KINETIC 8K Polling', price: 99, spec: '46g · Sensor 30.000 DPI · 8000Hz', photo: PHOTO_BANK.peripherals[1] },
+      { id: 'per-3', category: 'Periféricos', name: 'Cascos Inalámbricos KINETIC Studio ANC', price: 159, spec: 'Baja latencia · Cancelación de ruido', photo: PHOTO_BANK.peripherals[2] },
+    ];
+
+    const EXTRA_500_PRODUCTS = Array.from({ length: 500 }, (_, i) => {
+      const idx = i + 1;
+      const cats = [
+        { cat: 'Móviles', prefix: 'Móvil KINETIC S', price: 499, spec: '5G · 120Hz · Carga 67W', photo: PHOTO_BANK.phone[i % PHOTO_BANK.phone.length] },
+        { cat: 'Tablets', prefix: 'Tablet KINETIC Tab', price: 329, spec: 'Pantalla IPS/OLED · Lápiz compatible', photo: PHOTO_BANK.tablet[i % PHOTO_BANK.tablet.length] },
+        { cat: 'Teles', prefix: 'Smart TV KINETIC', price: 699, spec: '4K UHD · 120Hz · HDR', photo: PHOTO_BANK.tv[i % PHOTO_BANK.tv.length] },
+        { cat: 'Portátiles', prefix: 'Portátil KINETIC Pro', price: 1199, spec: '15.6" FHD/QHD · SSD NVMe', photo: PHOTO_BANK.laptop[i % PHOTO_BANK.laptop.length] },
+        { cat: 'Libros Digitales', prefix: 'E-Reader KINETIC', price: 149, spec: 'Pantalla E-Ink · Lectura sin fatiga', photo: PHOTO_BANK.ereader[i % PHOTO_BANK.ereader.length] },
+        { cat: 'Periféricos', prefix: 'Periférico KINETIC', price: 79, spec: 'Alta precisión · Conexión rápida', photo: PHOTO_BANK.peripherals[i % PHOTO_BANK.peripherals.length] },
+      ];
+      const c = cats[i % cats.length];
+      return {
+        id: `prod-500-${idx}`,
+        category: c.cat,
+        name: `${c.prefix} v${idx}`,
+        price: c.price + ((i * 19) % 350),
+        spec: c.spec,
+        photo: c.photo,
+      };
+    });
+
+    const FULL_CATALOG = [...CORE_CATALOG, ...EXTRA_500_PRODUCTS];
+
+    const WORKSHOPS = [
+      {
+        id: 'ws-montaje',
+        title: 'Montaje y Cableado Limpio de PC',
+        level: 'Práctico · Todos los niveles',
+        price: 49,
+        photo: PHOTO_BANK.workshop[0],
+        slots: [
+          { id: 'm1', date: '2026-12-12', day: 'Sábado', time: '10:30 - 13:30', room: 'Aula Taller 1 · Sevilla' },
+          { id: 'm2', date: '2026-12-19', day: 'Sábado', time: '16:30 - 19:30', room: 'Aula Taller 1 · Sevilla' },
+          { id: 'm3', date: '2026-12-27', day: 'Domingo', time: '11:00 - 14:00', room: 'Laboratorio Online en Vivo' },
+        ],
+      },
+      {
+        id: 'ws-refrigeracion',
+        title: 'Refrigeración, Temperaturas y Optimización',
+        level: 'Intermedio · Rendimiento',
+        price: 59,
+        photo: PHOTO_BANK.workshop[1],
+        slots: [
+          { id: 'r1', date: '2026-12-13', day: 'Domingo', time: '10:30 - 13:00', room: 'Aula Taller 2 · Sevilla' },
+          { id: 'r2', date: '2026-12-20', day: 'Domingo', time: '17:00 - 19:30', room: 'Aula Taller 2 · Sevilla' },
+          { id: 'r3', date: '2026-12-29', day: 'Martes', time: '18:00 - 20:30', room: 'Laboratorio Online en Vivo' },
+        ],
+      },
+      {
+        id: 'ws-ia-local',
+        title: 'Configuración de Entornos IA y Productividad',
+        level: 'Práctico · Creadores y Dev',
+        price: 69,
+        photo: PHOTO_BANK.workstation[1],
+        slots: [
+          { id: 'a1', date: '2026-12-15', day: 'Martes', time: '18:00 - 20:30', room: 'Aula Tech · Sevilla' },
+          { id: 'a2', date: '2026-12-22', day: 'Martes', time: '17:30 - 20:00', room: 'Laboratorio Online en Vivo' },
+          { id: 'a3', date: '2026-12-30', day: 'Miércoles', time: '11:00 - 13:30', room: 'Aula Tech · Sevilla' },
+        ],
+      },
+    ];
+
+    const TOP_BUYERS = [
+      { name: 'Javier Morales', city: 'Sevilla', orders: 9, spend: '5.480 €', badge: 'Oro KINETIC' },
+      { name: 'Lucía Navarro', city: 'Madrid', orders: 7, spend: '4.120 €', badge: 'Plata Pro' },
+      { name: 'Daniel Ortega', city: 'Valencia', orders: 6, spend: '3.690 €', badge: 'Bronce Lab' },
+      { name: 'Sofía Herrera', city: 'Málaga', orders: 5, spend: '2.940 €', badge: 'Miembro Activo' },
+    ];
+
+    const PRIZES = [
+      { id: 'pr1', title: 'Cupón 10% en PCs y Hardware', req: 'Código: KINETIC10', desc: 'Aplicable directamente en el carrito.' },
+      { id: 'pr2', title: 'Descuento 15% en Equipos Gaming', req: 'Código: GAMER15', desc: 'Ideal para configuraciones de alto FPS.' },
+      { id: 'pr3', title: 'Vale 50 € por Reto CPS', req: 'Código: LAB50 (35+ clics en 5s)', desc: 'Desbloqueable jugando en la portada.' },
+    ];
+
+    const DONATION_CAUSES = [
+      { id: 'edu', name: 'Equipos Reacondicionados para Aulas', raised: 3420 },
+      { id: 'lab', name: 'Becas de Talleres Técnicos Juveniles', raised: 2180 },
+    ];
+
+    const COUPONS = {
+      KINETIC10: { type: 'percent', value: 10, label: '10% dto.' },
+      GAMER15: { type: 'percent', value: 15, label: '15% dto.' },
+      LAB50: { type: 'fixed', value: 50, label: '50 € dto.' },
+    };
+
+    function App() {
+      const [activeTab, setActiveTab] = useState('portada');
+      const [darkMode, setDarkMode] = useState(true);
+      const [ambientMusicOn, setAmbientMusicOn] = useState(false);
+      const [floatingPeripherals, setFloatingPeripherals] = useState(true);
+      const [pointer, setPointer] = useState({ x: 0, y: 0 });
+      const [clickTrails, setClickTrails] = useState([]);
+      const [peripheralTrail, setPeripheralTrail] = useState([]);
+      const [toast, setToast] = useState(null);
+
+      // Configurador
+      const [selectedParts, setSelectedParts] = useState(DEFAULT_SELECTED_PARTS);
+      const [simRes, setSimRes] = useState('1440p');
+
+      // Colecciones y filtros
+      const [pcSearch, setPcSearch] = useState('');
+      const [pcLimit, setPcLimit] = useState(12);
+      const [catalogCategory, setCatalogCategory] = useState('Todos');
+      const [catalogSearch, setCatalogSearch] = useState('');
+      const [catalogLimit, setCatalogLimit] = useState(15);
+
+      // Asesor IA
+      const [aiPrompt, setAiPrompt] = useState('');
+      const [aiImagePreset, setAiImagePreset] = useState('setup-gaming');
+      const [aiThinking, setAiThinking] = useState(false);
+      const [aiStepLabel, setAiStepLabel] = useState('Analizando consulta...');
+      const [aiMessages, setAiMessages] = useState([
+        {
+          id: 'ai-welcome',
+          role: 'assistant',
+          text: 'Hola, soy tu Asesor IA de KINETIC. Puedes preguntarme cualquier cosa: dudas generales, ideas, programación, ciencia, consejos o recomendaciones de móviles, tablets, teles, portátiles, libros digitales, periféricos o PCs.',
+          recommendedPcs: [],
+        },
+      ]);
+
+      // Minijuegos
+      const [targetScore, setTargetScore] = useState(0);
+      const [targetPos, setTargetPos] = useState({ top: 38, left: 45 });
+      const [keyTestCount, setKeyTestCount] = useState(0);
+      const [lastKeyPressed, setLastKeyPressed] = useState('Pulsa una tecla');
+      const [cpsActive, setCpsActive] = useState(false);
+      const [cpsClicks, setCpsClicks] = useState(0);
+      const [cpsTimeLeft, setCpsTimeLeft] = useState(0);
+
+      // Talleres
+      const [selectedSlotByWorkshop, setSelectedSlotByWorkshop] = useState({
+        'ws-montaje': 'm1',
+        'ws-refrigeracion': 'r1',
+        'ws-ia-local': 'a1',
+      });
+      const [customBookingByWorkshop, setCustomBookingByWorkshop] = useState({});
+      const [workshopBookings, setWorkshopBookings] = useState([]);
+
+      // Donaciones
+      const [donationCause, setDonationCause] = useState('edu');
+      const [donationAmount, setDonationAmount] = useState(25);
+      const [donationDonor, setDonationDonor] = useState('');
+      const [donationsLog, setDonationsLog] = useState([
+        { id: 'd1', donor: 'Carlos R.', cause: 'Equipos Reacondicionados para Aulas', amount: 50 },
+      ]);
+
+      // Carrito y KINETIC ID
+      const [cart, setCart] = useState([
+        { id: BASE_PCS[2].id, name: BASE_PCS[2].name, price: BASE_PCS[2].price, photo: getPcPhotoStyle(BASE_PCS[2].photoIndex).src, qty: 1 },
+      ]);
+      const [couponInput, setCouponInput] = useState('');
+      const [appliedCoupon, setAppliedCoupon] = useState(null);
+      const [kineticUser, setKineticUser] = useState(null);
+      const [authName, setAuthName] = useState('');
+      const [authEmail, setAuthEmail] = useState('');
+      const [cardNumber, setCardNumber] = useState('');
+      const [cardExpiry, setCardExpiry] = useState('');
+      const [cardCvc, setCardCvc] = useState('');
+
+      // Modal multimedia
+      const [mediaModal, setMediaModal] = useState(null);
+
+      // Audio (clics satisfactorios + música ambiental)
+      const audioCtxRef = useRef(null);
+      const stepIdxRef = useRef(0);
+
+      const showToast = (msg) => {
+        setToast(msg);
+      };
+
+      useEffect(() => {
+        if (!toast) return;
+        const t = setTimeout(() => setToast(null), 2800);
+        return () => clearTimeout(t);
+      }, [toast]);
+
+      useEffect(() => {
+        const root = document.documentElement;
+        if (darkMode) root.classList.add('dark');
+        else root.classList.remove('dark');
+      }, [darkMode]);
+
+      const ensureCtx = () => {
+        try {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return null;
+          if (!audioCtxRef.current) audioCtxRef.current = new AudioContextClass();
+          if (audioCtxRef.current.state === 'suspended') audioCtxRef.current.resume();
+          return audioCtxRef.current;
+        } catch (_) {
+          return null;
+        }
+      };
+
+      const playSatisfyingClick = () => {
+        try {
+          const ac = ensureCtx();
+          if (!ac) return;
+          const now = ac.currentTime;
+          const idx = stepIdxRef.current++;
+
+          // 1. Golpe táctil de interruptor mecánico
+          const switchOsc = ac.createOscillator();
+          const switchGain = ac.createGain();
+          switchOsc.type = 'triangle';
+          const startFreq = 310 + (idx % 6) * 34;
+          switchOsc.frequency.setValueAtTime(startFreq, now);
+          switchOsc.frequency.exponentialRampToValueAtTime(95, now + 0.055);
+          switchGain.gain.setValueAtTime(0.001, now);
+          switchGain.gain.linearRampToValueAtTime(0.16, now + 0.004);
+          switchGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.065);
+          switchOsc.connect(switchGain);
+          switchGain.connect(ac.destination);
+          switchOsc.start(now);
+          switchOsc.stop(now + 0.07);
+
+          // 2. Resorte / chasquido limpio
+          const snapOsc = ac.createOscillator();
+          const snapGain = ac.createGain();
+          snapOsc.type = 'sine';
+          snapOsc.frequency.setValueAtTime(1040 + (idx % 4) * 110, now + 0.006);
+          snapOsc.frequency.exponentialRampToValueAtTime(520, now + 0.042);
+          snapGain.gain.setValueAtTime(0.0008, now + 0.006);
+          snapGain.gain.linearRampToValueAtTime(0.085, now + 0.01);
+          snapGain.gain.exponentialRampToValueAtTime(0.0005, now + 0.048);
+          snapOsc.connect(snapGain);
+          snapGain.connect(ac.destination);
+          snapOsc.start(now + 0.006);
+          snapOsc.stop(now + 0.052);
+
+          // 3. Armónico suave de confirmación
+          const chimeOsc = ac.createOscillator();
+          const chimeGain = ac.createGain();
+          const scale = [523.25, 587.33, 659.25, 783.99, 880.0];
+          chimeOsc.type = 'sine';
+          chimeOsc.frequency.setValueAtTime(scale[idx % scale.length], now + 0.018);
+          chimeGain.gain.setValueAtTime(0.0005, now + 0.018);
+          chimeGain.gain.linearRampToValueAtTime(0.05, now + 0.025);
+          chimeGain.gain.exponentialRampToValueAtTime(0.0004, now + 0.13);
+          chimeOsc.connect(chimeGain);
+          chimeGain.connect(ac.destination);
+          chimeOsc.start(now + 0.018);
+          chimeOsc.stop(now + 0.135);
+        } catch (_) {}
+      };
+
+      const playAmbientNote = (freq) => {
+        try {
+          const ac = ensureCtx();
+          if (!ac) return;
+          const now = ac.currentTime;
+          const osc = ac.createOscillator();
+          const sub = ac.createOscillator();
+          const filter = ac.createBiquadFilter();
+          const gain = ac.createGain();
+
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+          sub.type = 'triangle';
+          sub.frequency.setValueAtTime(freq * 0.5, now);
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(920, now);
+
+          gain.gain.setValueAtTime(0.0005, now);
+          gain.gain.linearRampToValueAtTime(0.045, now + 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.0004, now + 1.35);
+
+          osc.connect(filter);
+          sub.connect(filter);
+          filter.connect(gain);
+          gain.connect(ac.destination);
+
+          osc.start(now);
+          sub.start(now);
+          osc.stop(now + 1.4);
+          sub.stop(now + 1.4);
+        } catch (_) {}
+      };
+
+      useEffect(() => {
+        if (!ambientMusicOn) return;
+        const notes = [261.63, 329.63, 392.0, 493.88, 392.0, 329.63];
+        let step = 0;
+        playAmbientNote(notes[0]);
+        const interval = setInterval(() => {
+          step = (step + 1) % notes.length;
+          playAmbientNote(notes[step]);
+        }, 1450);
+        return () => clearInterval(interval);
+      }, [ambientMusicOn]);
+
+      // Escucha de clics, rastro de periféricos y teclado
+      useEffect(() => {
+        const peripheralIcons = ['⌨️', '🖱️', '🎧', '🎮', '🕹️'];
+        let lastMoveTime = 0;
+
+        const spawnPeripheral = (x, y, burstCount = 1) => {
+          const items = Array.from({ length: burstCount }, (_, i) => ({
+            id: `${Date.now()}-${Math.random()}-${i}`,
+            x: x + (i === 0 ? 0 : (Math.random() - 0.5) * 34),
+            y: y + (i === 0 ? 0 : (Math.random() - 0.5) * 34),
+            icon: peripheralIcons[Math.floor(Math.random() * peripheralIcons.length)],
+          }));
+          setPeripheralTrail((prev) => [...prev.slice(-18), ...items]);
+          items.forEach((it) => {
+            setTimeout(() => {
+              setPeripheralTrail((prev) => prev.filter((item) => item.id !== it.id));
+            }, 850);
+          });
+        };
+
+        const onDocClick = (e) => {
+          const target = e.target;
+          if (target && target.closest('button')) {
+            playSatisfyingClick();
+          }
+          const id = `${Date.now()}-${Math.random()}`;
+          setClickTrails((prev) => [...prev.slice(-10), { id, x: e.clientX, y: e.clientY }]);
+          spawnPeripheral(e.clientX, e.clientY, 3);
+          setTimeout(() => {
+            setClickTrails((prev) => prev.filter((item) => item.id !== id));
+          }, 550);
+        };
+
+        const onMouseMove = (e) => {
+          const nx = (e.clientX / Math.max(window.innerWidth, 1) - 0.5) * 2;
+          const ny = (e.clientY / Math.max(window.innerHeight, 1) - 0.5) * 2;
+          setPointer({ x: nx, y: ny });
+
+          const now = Date.now();
+          if (now - lastMoveTime > 95) {
+            lastMoveTime = now;
+            spawnPeripheral(e.clientX, e.clientY, 1);
+          }
+        };
+
+        const onKeyDown = (e) => {
+          if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+          setKeyTestCount((c) => c + 1);
+          setLastKeyPressed(e.key === ' ' ? 'ESPACIO' : e.key.toUpperCase());
+          spawnPeripheral(
+            window.innerWidth * (0.25 + Math.random() * 0.5),
+            window.innerHeight * (0.25 + Math.random() * 0.5),
+            1
+          );
+        };
+
+        document.addEventListener('click', onDocClick);
+        window.addEventListener('mousemove', onMouseMove, { passive: true });
+        window.addEventListener('keydown', onKeyDown);
+        return () => {
+          document.removeEventListener('click', onDocClick);
+          window.removeEventListener('mousemove', onMouseMove);
+          window.removeEventListener('keydown', onKeyDown);
+        };
+      }, []);
+
+      // Temporizador reto CPS
+      useEffect(() => {
+        if (!cpsActive) return;
+        if (cpsTimeLeft <= 0) {
+          setCpsActive(false);
+          if (cpsClicks >= 35) {
+            setAppliedCoupon({ code: 'LAB50', ...COUPONS.LAB50 });
+            showToast(`¡${cpsClicks} clics! Cupón LAB50 (50 € dto.) activado.`);
+          } else {
+            showToast(`Has logrado ${cpsClicks} clics. Necesitas 35+ para LAB50.`);
+          }
+          return;
+        }
+        const t = setTimeout(() => setCpsTimeLeft((s) => s - 1), 1000);
+        return () => clearTimeout(t);
+      }, [cpsActive, cpsTimeLeft, cpsClicks]);
+
+      // Navegación suave al cambiar de pestaña
+      const selectTab = (id) => {
+        setActiveTab(id);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+
+      // Cálculos configurador
+      const buildSummary = useMemo(() => {
+        const list = Object.values(selectedParts);
+        const total = list.reduce((acc, part) => acc + (part?.price || 0), 0);
+        const fpsRaw = list.reduce((acc, part) => acc + (part?.fpsBoost || 0), 65);
+        const aiRaw = Math.min(99, list.reduce((acc, part) => acc + (part?.aiBoost || 0), 42));
+        const resFactor = simRes === '1080p' ? 1.28 : simRes === '4K' ? 0.68 : 1;
+        const estimatedFps = Math.max(45, Math.round(fpsRaw * resFactor));
+        return { total, estimatedFps, aiScore: aiRaw };
+      }, [selectedParts, simRes]);
+
+      const addToCart = (item) => {
+        setCart((prev) => {
+          const existing = prev.find((i) => i.id === item.id);
+          if (existing) {
+            return prev.map((i) => (i.id === item.id ? { ...i, qty: i.qty + 1 } : i));
+          }
+          return [...prev, { ...item, qty: 1 }];
+        });
+        showToast(`Añadido: ${item.name}`);
+      };
+
+      const updateQty = (id, delta) => {
+        setCart((prev) =>
+          prev
+            .map((item) => (item.id === id ? { ...item, qty: item.qty + delta } : item))
+            .filter((item) => item.qty > 0)
+        );
+      };
+
+      const cartSubtotal = useMemo(
+        () => cart.reduce((sum, item) => sum + item.price * item.qty, 0),
+        [cart]
+      );
+
+      const cartDiscount = useMemo(() => {
+        if (!appliedCoupon) return 0;
+        if (appliedCoupon.type === 'percent') return Math.round((cartSubtotal * appliedCoupon.value) / 100);
+        return Math.min(cartSubtotal, appliedCoupon.value);
+      }, [cartSubtotal, appliedCoupon]);
+
+      const cartFinalTotal = Math.max(0, cartSubtotal - cartDiscount);
+
+      const applyCoupon = (rawCode) => {
+        const code = (rawCode || '').trim().toUpperCase();
+        if (!code) {
+          showToast('Escribe un código de cupón.');
+          return;
+        }
+        const found = COUPONS[code];
+        if (!found) {
+          showToast(`El cupón "${code}" no es válido.`);
+          return;
+        }
+        setAppliedCoupon({ code, ...found });
+        showToast(`Cupón ${code} (${found.label}) aplicado.`);
+      };
+      // Asesor IA conectado a Gemini (gemini-3-flash-preview) con búsqueda y base de datos real de la app
+      const callGeminiWithBackoff = async (payload, maxRetries = 3) => {
+        const apiKey = '';
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+        let delay = 1000;
+
+        for (let attempt = 0; attempt <= maxRetries; attempt++) {
+          const response = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          });
+
+          if (response.ok) {
+            return await response.json();
+          }
+
+          if (attempt < maxRetries && (response.status === 429 || response.status >= 500)) {
+            await new Promise((res) => setTimeout(res, delay));
+            delay *= 2;
+            continue;
+          }
+
+          throw new Error(`Error HTTP ${response.status}`);
+        }
+      };
+
+      const findMatchingDbItems = (queryText, aiReplyText) => {
+        const lowerQ = queryText.toLowerCase();
+        const explicitlyWantsPcOrProduct =
+          /\b(pc|pcs|ordenador|ordenadores|equipo|equipos|torre|portatil|portátiles|movil|móviles|tablet|tablets|tele|teles|tv|libro|libros|periferico|periféricos|teclado|raton|ratón|cascos|auriculares|catalogo|catálogo|pieza|piezas|comprar|recomienda|recomiéndame|muéstrame|ponme|enseña|foto|fotos|imagen|imágenes)\b/i.test(
+            lowerQ
+          );
+
+        if (!explicitlyWantsPcOrProduct) {
+          return [];
+        }
+
+        const combined = `${queryText} ${aiReplyText}`.toLowerCase();
+        const terms = combined
+          .replace(/[^a-záéíóúñ0-9\s€]/gi, ' ')
+          .split(/\s+/)
+          .filter((w) => w.length >= 3);
+
+        const budgetMatch = lowerQ.match(/(\d{3,4})\s*€?/);
+        const budget = budgetMatch ? Number(budgetMatch[1]) : null;
+
+        const scorePc = (pc) => {
+          let score = 0;
+          const hay = `${pc.name} ${pc.role} ${pc.partsSummary.join(' ')} ${pc.price}`.toLowerCase();
+          terms.forEach((t) => {
+            if (hay.includes(t)) score += 3;
+          });
+          if (budget) {
+            const diff = Math.abs(pc.price - budget);
+            if (diff <= 300) score += 6;
+            else if (diff <= 700) score += 2;
+          }
+          return score;
+        };
+
+        const scoreCatalog = (item) => {
+          let score = 0;
+          const hay = `${item.name} ${item.category} ${item.spec} ${item.price}`.toLowerCase();
+          terms.forEach((t) => {
+            if (hay.includes(t)) score += 3;
+          });
+          if (budget) {
+            const diff = Math.abs(item.price - budget);
+            if (diff <= 200) score += 6;
+          }
+          return score;
+        };
+
+        const topPcs = ALL_PCS
+          .map((pc) => ({ item: pc, score: scorePc(pc) }))
+          .filter((x) => x.score > 0)
+          .sort((a, b) => b.score - a.score)
+          .slice(0, 2)
+          .map((x) => x.item);
+
+        const topCatalog = FULL_CATALOG
+          .map((it) => ({ item: it, score: scoreCatalog(it) }))
+          .filter((x) => x.score > 0)
+          .sort((a, b) => b.score - a.score)
+          .slice(0, 2)
+          .map((x) => x.item);
+
+        return [...topPcs, ...topCatalog].slice(0, 2);
+      };
+
+      const handleSendAiPrompt = async (presetText) => {
+        const query = (presetText ?? aiPrompt).trim();
+        if (!query && !presetText) return;
+        const userText = query || `Consulta con referencia ${aiImagePreset}`;
+        const userMsg = { id: `u-${Date.now()}`, role: 'user', text: userText };
+        const nextHistory = [...aiMessages, userMsg];
+
+        setAiMessages(nextHistory);
+        if (!presetText) setAiPrompt('');
+        setAiThinking(true);
+        setAiStepLabel('Conectando con Gemini y buscando en la base de datos...');
+
+        const stepTimer1 = setTimeout(() => {
+          setAiStepLabel('Consultando catálogo, piezas, talleres y búsqueda web...');
+        }, 450);
+        const stepTimer2 = setTimeout(() => {
+          setAiStepLabel('Redactando respuesta desde cero...');
+        }, 1100);
+
+        try {
+          const samplePcs = [
+            ...BASE_PCS,
+            EXTRA_1000_PCS[0],
+            EXTRA_1000_PCS[1],
+            EXTRA_1000_PCS[2],
+            EXTRA_1000_PCS[3],
+          ].map((p) => `${p.name} (${p.price}€, ${p.role}, ${p.partsSummary.join('/')})`).join(' | ');
+
+          const sampleParts = PC_CATEGORIES.map(
+            (c) => `${c.label}: ${c.parts.map((p) => `${p.name} ${p.price}€`).join(', ')}`
+          ).join(' || ');
+
+          const sampleCatalog = CORE_CATALOG.map(
+            (c) => `${c.name} [${c.category}] (${c.price}€, ${c.spec})`
+          ).join(' | ');
+
+          const sampleWorkshops = WORKSHOPS.map(
+            (w) => `${w.title} (${w.price}€, turnos: ${w.slots.map((s) => `${s.date} ${s.time}`).join(', ')})`
+          ).join(' | ');
+
+          const systemInstruction = [
+            'Eres un asistente de IA útil, directo y conversacional en español dentro de KINETIC // PC & TECH.',
+            'Responde a lo que el usuario te pregunte o pida con naturalidad y claridad, sin insistir en vender ni empujar compras.',
+            'Solo menciona o detalla PCs, piezas, dispositivos o precios cuando el usuario pregunte por ellos o pida explícitamente recomendaciones o imágenes de PCs/productos.',
+            'No uses respuestas enlatadas ni repitas plantillas fijas.',
+            `Base de datos de la tienda (úsala solo cuando el usuario pregunte por la tienda/catálogo) -> Total PCs: ${ALL_PCS.length} (${samplePcs}).`,
+            `Piezas configurador: ${sampleParts}.`,
+            `Catálogo (${FULL_CATALOG.length} productos): ${sampleCatalog}.`,
+            `Talleres: ${sampleWorkshops}.`,
+          ].join('\n');
+
+          const geminiContents = nextHistory
+            .filter((m) => m.id !== 'ai-welcome')
+            .slice(-8)
+            .map((m) => ({
+              role: m.role === 'user' ? 'user' : 'model',
+              parts: [{ text: m.text }],
+            }));
+
+          const payload = {
+            contents: geminiContents.length > 0 ? geminiContents : [{ role: 'user', parts: [{ text: userText }] }],
+            tools: [{ google_search: {} }],
+            systemInstruction: {
+              parts: [{ text: systemInstruction }],
+            },
+          };
+
+          const result = await callGeminiWithBackoff(payload);
+          const candidate = result?.candidates?.[0];
+          const text =
+            candidate?.content?.parts
+              ?.map((p) => p.text)
+              .filter(Boolean)
+              .join('\n')
+              .trim() || 'No he podido generar texto en este intento.';
+
+          let sources = [];
+          const attributions = candidate?.groundingMetadata?.groundingAttributions;
+          if (Array.isArray(attributions)) {
+            sources = attributions
+              .map((att) => ({ uri: att.web?.uri, title: att.web?.title }))
+              .filter((s) => s.uri && s.title);
+          }
+
+          const matchedDbItems = findMatchingDbItems(userText, text);
+
+          setAiMessages((prev) => [
+            ...prev,
+            {
+              id: `a-${Date.now()}`,
+              role: 'assistant',
+              text,
+              sources,
+              recommendedPcs: matchedDbItems,
+            },
+          ]);
+        } catch (err) {
+          const matchedDbItems = findMatchingDbItems(userText, '');
+          setAiMessages((prev) => [
+            ...prev,
+            {
+              id: `a-err-${Date.now()}`,
+              role: 'assistant',
+              text: `He revisado la base de datos local (${ALL_PCS.length} PCs y ${FULL_CATALOG.length} productos) para "${userText}", aunque no he podido completar la conexión externa en este momento (${err.message}). Puedes reintentar o consultar directamente los resultados encontrados abajo.`,
+              sources: [],
+              recommendedPcs: matchedDbItems,
+            },
+          ]);
+        } finally {
+          clearTimeout(stepTimer1);
+          clearTimeout(stepTimer2);
+          setAiThinking(false);
+        }
+      };
+
+      const loadPcIntoConfigurator = (pc) => {
+        const next = { ...DEFAULT_SELECTED_PARTS };
+        if (pc.price >= 2800) {
+          next.cpu = PC_CATEGORIES[0].parts[2];
+          next.gpu = PC_CATEGORIES[3].parts[3];
+          next.ram = PC_CATEGORIES[2].parts[2];
+          next.storage = PC_CATEGORIES[4].parts[2];
+        } else if (pc.price >= 2000) {
+          next.cpu = PC_CATEGORIES[0].parts[1];
+          next.gpu = PC_CATEGORIES[3].parts[2];
+          next.ram = PC_CATEGORIES[2].parts[1];
+        }
+        setSelectedParts(next);
+        selectTab('configurador');
+        showToast(`Cargada base similar a ${pc.name} en el configurador.`);
+      };
+
+      // Filtros de colecciones
+      const filteredPcs = useMemo(() => {
+        const q = pcSearch.trim().toLowerCase();
+        if (!q) return ALL_PCS;
+        return ALL_PCS.filter(
+          (p) =>
+            p.name.toLowerCase().includes(q) ||
+            p.role.toLowerCase().includes(q) ||
+            p.partsSummary.some((s) => s.toLowerCase().includes(q))
+        );
+      }, [pcSearch]);
+
+      const visiblePcs = useMemo(() => filteredPcs.slice(0, pcLimit), [filteredPcs, pcLimit]);
+
+      const filteredCatalog = useMemo(() => {
+        const q = catalogSearch.trim().toLowerCase();
+        return FULL_CATALOG.filter((item) => {
+          const matchCat = catalogCategory === 'Todos' || item.category === catalogCategory;
+          const matchQ =
+            !q ||
+            item.name.toLowerCase().includes(q) ||
+            item.category.toLowerCase().includes(q) ||
+            item.spec.toLowerCase().includes(q);
+          return matchCat && matchQ;
+        });
+      }, [catalogCategory, catalogSearch]);
+
+      const visibleCatalog = useMemo(
+        () => filteredCatalog.slice(0, catalogLimit),
+        [filteredCatalog, catalogLimit]
+      );
+
+      // Reserva de talleres
+      const reserveWorkshop = (ws) => {
+        const defaultSlot = ws.slots.find((s) => s.id === selectedSlotByWorkshop[ws.id]) || ws.slots[0];
+        const custom = customBookingByWorkshop[ws.id] || {};
+        const bookingName = (custom.name || kineticUser?.name || '').trim();
+        const bookingDate = (custom.date || defaultSlot.date).trim();
+        const bookingTime = (custom.time || defaultSlot.time).trim();
+
+        if (!bookingName) {
+          showToast('Indica el nombre de reserva antes de confirmar.');
+          return;
+        }
+
+        const record = {
+          id: `bk-${Date.now()}`,
+          workshopTitle: ws.title,
+          name: bookingName,
+          date: bookingDate,
+          time: bookingTime,
+          room: defaultSlot.room,
+        };
+        setWorkshopBookings((prev) => [record, ...prev]);
+        showToast(`Reserva confirmada para ${bookingName} (${bookingDate} · ${bookingTime}).`);
+      };
+
+      // Enviar donación
+      const submitDonation = (e) => {
+        e.preventDefault();
+        const amt = Number(donationAmount);
+        if (!amt || amt <= 0) {
+          showToast('Introduce un importe válido.');
+          return;
+        }
+        const causeObj = DONATION_CAUSES.find((c) => c.id === donationCause) || DONATION_CAUSES[0];
+        setDonationsLog((prev) => [
+          {
+            id: `don-${Date.now()}`,
+            donor: (donationDonor || kineticUser?.name || 'Colaborador KINETIC').trim(),
+            cause: causeObj.name,
+            amount: amt,
+          },
+          ...prev,
+        ]);
+        setDonationDonor('');
+        showToast(`Gracias por tu aportación de ${amt} € a ${causeObj.name}.`);
+      };
+
+      const navTabs = [
+        { id: 'portada', label: 'Portada' },
+        { id: 'configurador', label: 'Configurador' },
+        { id: 'ia', label: 'Asesor IA' },
+        { id: 'pcs', label: `PCs (${ALL_PCS.length})` },
+        { id: 'catalogo', label: `Catálogo (${FULL_CATALOG.length})` },
+        { id: 'talleres', label: 'Talleres' },
+        { id: 'top-premios', label: 'Top & Premios' },
+        { id: 'donaciones', label: 'Donaciones' },
+        { id: 'carrito', label: `Carrito (${cart.reduce((s, i) => s + i.qty, 0)})` },
+      ];
+
+      return (
+        <div className="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 relative">
+          {/* Periféricos flotantes de fondo */}
+          <FloatingPeripheralsStage enabled={floatingPeripherals} pointer={pointer} />
+
+          {/* Nuevo efecto de clic (estrella + rombo) y rastro de periféricos en movimiento */}
+          <div className="pointer-events-none fixed inset-0 z-40 overflow-hidden">
+            {clickTrails.map((tr) => (
+              <React.Fragment key={tr.id}>
+                <span
+                  style={{ left: tr.x, top: tr.y }}
+                  className="click-star-burst fixed w-10 h-10 rounded-xl border-2 border-orange-400/90 bg-gradient-to-tr from-blue-600/20 via-purple-500/25 to-orange-400/30"
+                />
+                <span
+                  style={{ left: tr.x, top: tr.y }}
+                  className="ring-burst fixed w-12 h-12 rounded-full border border-dashed border-purple-400/80"
+                />
+              </React.Fragment>
+            ))}
+            {floatingPeripherals &&
+              peripheralTrail.map((pt) => (
+                <span
+                  key={pt.id}
+                  style={{ left: pt.x, top: pt.y }}
+                  className="peripheral-trail-item fixed text-xl drop-shadow"
+                >
+                  {pt.icon}
+                </span>
+              ))}
+          </div>
+
+          {/* Aviso flotante */}
+          {toast && (
+            <div className="fixed bottom-5 right-5 z-50 max-w-sm px-4 py-3 rounded-2xl border border-orange-500/40 bg-slate-900 text-slate-100 text-xs font-bold shadow-xl">
+              {toast}
+            </div>
+          )}
+
+          {/* Cabecera */}
+          <header className="sticky top-1 z-40 border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-950/95">
+            <div className="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+              <button
+                type="button"
+                onClick={() => selectTab('portada')}
+                className="btn-motion text-left"
+              >
+                <BrandLogo />
+              </button>
+
+              <nav className="flex flex-wrap items-center gap-1.5">
+                {navTabs.map((tab) => {
+                  const active = activeTab === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => selectTab(tab.id)}
+                      className={`btn-motion px-3 py-1.5 rounded-xl text-xs font-extrabold transition ${
+                        active
+                          ? 'bg-gradient-to-r from-blue-900 via-purple-800 to-orange-500 text-white shadow'
+                          : 'bg-slate-100 dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800'
+                      }`}
+                    >
+                      {tab.label}
+                    </button>
+                  );
+                })}
+              </nav>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setAmbientMusicOn((m) => !m)}
+                  className={`btn-motion px-3 py-2 rounded-xl border text-xs font-bold transition ${
+                    ambientMusicOn
+                      ? 'border-orange-500/50 bg-orange-500/15 text-orange-300'
+                      : 'border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900 text-slate-400'
+                  }`}
+                >
+                  {ambientMusicOn ? '🎵 Música ON' : '🎵 Música OFF'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setFloatingPeripherals((v) => !v)}
+                  className={`btn-motion px-3 py-2 rounded-xl border text-xs font-bold transition ${
+                    floatingPeripherals
+                      ? 'border-purple-500/50 bg-purple-500/15 text-purple-300'
+                      : 'border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900 text-slate-400'
+                  }`}
+                >
+                  <span className="icon-motion mr-1">⌨🖱🎧</span>
+                  {floatingPeripherals ? 'Periféricos ON' : 'Periféricos OFF'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDarkMode((d) => !d)}
+                  className="btn-motion px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900 text-xs font-bold hover:border-orange-500/50 transition"
+                >
+                  <span className="icon-motion mr-1">{darkMode ? '☀️' : '🌙'}</span>
+                  {darkMode ? 'Modo Claro' : 'Modo Oscuro'}
+                </button>
+              </div>
+            </div>
+          </header>
+
+          {/* Contenido principal */}
+          <main className="relative z-30 max-w-7xl mx-auto px-4 py-8">
+            <div key={activeTab} className="section-enter space-y-6">
+              {/* PORTADA */}
+              {activeTab === 'portada' && (
+                <div className="space-y-6">
+                  <TabMotionStrip tag="PORTADA · PCs, HARDWARE, IA Y MINIJUEGOS" accent="orange" />
+
+                  <section className="card-motion grid lg:grid-cols-12 gap-6 items-center rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/75 p-6 md:p-8 shadow-sm">
+                    <div className="lg:col-span-6 space-y-4">
+                      <span className="tag-glide inline-block px-3 py-1 rounded-full text-xs font-extrabold bg-orange-500/15 text-orange-400 border border-orange-500/30">
+                        +1.000 PCs · +500 Productos · Configurador 12 Piezas
+                      </span>
+                      <h1 className="text-3xl sm:text-4xl font-black tracking-tight leading-tight">
+                        <span className="text-motion">Equipos a medida, hardware real y{' '}</span>
+                        <span className="text-motion bg-gradient-to-r from-blue-400 via-purple-400 to-orange-400 bg-clip-text text-transparent">
+                          asesoramiento con IA
+                        </span>
+                      </h1>
+                      <p className="text-motion text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+                        Monta tu PC pieza por pieza, consulta recomendaciones con la IA, explora el catálogo de dispositivos y periféricos o reserva plaza en talleres prácticos.
+                      </p>
+                      <div className="flex flex-wrap gap-3 pt-1">
+                        <button
+                          type="button"
+                          onClick={() => selectTab('configurador')}
+                          className="btn-motion px-5 py-3 rounded-2xl bg-gradient-to-r from-blue-900 via-purple-800 to-orange-500 text-white text-xs font-black shadow"
+                        >
+                          Abrir Configurador PC
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => selectTab('ia')}
+                          className="btn-motion px-5 py-3 rounded-2xl border border-purple-500/40 bg-purple-500/10 text-purple-300 text-xs font-extrabold hover:bg-purple-500/20"
+                        >
+                          Preguntar al Asesor IA
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="lg:col-span-6 grid sm:grid-cols-2 gap-3.5">
+                      {BASE_PCS.map((pc, idx) => {
+                        const visual = getPcPhotoStyle(pc.photoIndex);
+                        return (
+                          <div
+                            key={pc.id}
+                            style={{ animationDelay: `${idx * 0.25}s` }}
+                            className="card-motion rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/80 overflow-hidden flex flex-col justify-between"
+                          >
+                            <div>
+                              <div className="h-32 overflow-hidden bg-slate-900">
+                                <SafeImg
+                                  src={visual.src}
+                                  alt={pc.name}
+                                  style={visual.style}
+                                  fallbackText={pc.name}
+                                />
+                              </div>
+                              <div className="p-3 space-y-1">
+                                <div className="text-xs font-black line-clamp-1">{pc.name}</div>
+                                <div className="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-1">{pc.role}</div>
+                                <div className="text-sm font-black text-orange-400">{pc.price} €</div>
+                              </div>
+                            </div>
+                            <div className="px-3 pb-3 flex gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => setMediaModal({ ...pc, photo: visual.src })}
+                                className="btn-motion px-2.5 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-[11px] font-bold"
+                              >
+                                Ver
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => addToCart({ id: pc.id, name: pc.name, price: pc.price, photo: visual.src })}
+                                className="btn-motion flex-1 py-1.5 rounded-xl bg-orange-500 hover:bg-orange-400 text-slate-950 text-[11px] font-black"
+                              >
+                                Comprar
+                              </button>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </section>
+
+                  {/* Minijuegos interactivos en portada */}
+                  <section className="grid md:grid-cols-3 gap-4">
+                    <div className="card-motion rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/75 p-4 space-y-3">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-black uppercase tracking-wider text-orange-400">Diana Rápida</span>
+                        <span className="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800">
+                          Puntos: {targetScore}
+                        </span>
+                      </div>
+                      <div className="relative h-36 rounded-2xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 overflow-hidden">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setTargetScore((s) => s + 1);
+                            setTargetPos({
+                              top: 15 + Math.floor(Math.random() * 62),
+                              left: 15 + Math.floor(Math.random() * 65),
+                            });
+                          }}
+                          style={{ top: `${targetPos.top}%`, left: `${targetPos.left}%` }}
+                          className="btn-motion absolute -translate-x-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-gradient-to-br from-orange-400 to-purple-600 text-white text-xs font-black shadow-lg"
+                        >
+                          +1
+                        </button>
+                      </div>
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                        Pulsa sobre el objetivo móvil para sumar puntos.
+                      </p>
+                    </div>
+
+                    <div className="card-motion rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/75 p-4 space-y-3">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-black uppercase tracking-wider text-purple-400">Test de Teclado</span>
+                        <span className="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800">
+                          Pulsaciones: {keyTestCount}
+                        </span>
+                      </div>
+                      <div className="h-36 rounded-2xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex flex-col items-center justify-center p-3 text-center">
+                        <div className="text-base font-black text-purple-400">{lastKeyPressed}</div>
+                        <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
+                          Escribe en cualquier parte del teclado para probarlo.
+                        </div>
+                      </div>
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                        Registro en tiempo real de teclas presionadas.
+                      </p>
+                    </div>
+
+                    <div className="card-motion rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/75 p-4 space-y-3">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-black uppercase tracking-wider text-blue-400">Reto CPS (5s)</span>
+                        <span className="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800">
+                          {cpsActive ? `${cpsTimeLeft}s` : 'Listo'}
+                        </span>
+                      </div>
+                      <div className="h-36 rounded-2xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex flex-col items-center justify-center p-3">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (!cpsActive) {
+                              setCpsClicks(1);
+                              setCpsTimeLeft(5);
+                              setCpsActive(true);
+                            } else {
+                              setCpsClicks((c) => c + 1);
+                            }
+                          }}
+                          className="btn-motion px-5 py-2.5 rounded-2xl bg-gradient-to-r from-blue-700 via-purple-700 to-orange-500 text-white text-xs font-black shadow"
+                        >
+                          {cpsActive ? `¡CLIC! (${cpsClicks})` : 'Iniciar Reto 5s'}
+                        </button>
+                      </div>
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                        Consigue 35+ clics en 5 segundos para activar <strong className="text-orange-400">LAB50</strong>.
+                      </p>
+                    </div>
+                  </section>
+                </div>
+              )}
+
+              {/* CONFIGURADOR */}
+              {activeTab === 'configurador' && (
+                <div className="space-y-6">
+                  <TabMotionStrip tag="CONFIGURADOR PC · 12 CATEGORÍAS Y SIMULACIÓN" accent="purple" />
+
+                  <div className="grid lg:grid-cols-12 gap-6">
+                    <div className="lg:col-span-8 space-y-4">
+                      {PC_CATEGORIES.map((cat) => (
+                        <div
+                          key={cat.id}
+                          className="card-motion rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/75 p-4 space-y-3"
+                        >
+                          <div className="flex items-center justify-between">
+                            <h2 className="text-sm font-black">{cat.label}</h2>
+                            <span className="text-xs font-bold text-orange-400">
+                              {selectedParts[cat.id]?.name}
+                            </span>
+                          </div>
+                          <div className="grid sm:grid-cols-2 gap-2.5">
+                            {cat.parts.map((part) => {
+                              const isSelected = selectedParts[cat.id]?.id === part.id;
+                              return (
+                                <button
+                                  key={part.id}
+                                  type="button"
+                                  onClick={() =>
+                                    setSelectedParts((prev) => ({ ...prev, [cat.id]: part }))
+                                  }
+                                  className={`btn-motion text-left p-3 rounded-2xl border transition flex items-center justify-between gap-2 ${
+                                    isSelected
+                                      ? 'border-orange-500 bg-orange-500/15'
+                                      : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 hover:border-slate-500/50'
+                                  }`}
+                                >
+                                  <span className="text-xs font-extrabold line-clamp-1">{part.name}</span>
+                                  <span className="text-xs font-black text-orange-400 shrink-0">
+                                    {part.price === 0 ? 'Incluido' : `${part.price} €`}
+                                  </span>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+
+                    <aside className="lg:col-span-4">
+                      <div className="sticky top-20 card-motion rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/80 p-5 space-y-4">
+                        <div className="flex items-center justify-between">
+                          <h3 className="text-base font-black">Resumen de Configuración</h3>
+                          <span className="text-lg font-black text-orange-400">{buildSummary.total} €</span>
+                        </div>
+
+                        <div className="space-y-1.5">
+                          <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                            Resolución de estimación
+                          </div>
+                          <div className="grid grid-cols-3 gap-1.5">
+                            {['1080p', '1440p', '4K'].map((res) => (
+                              <button
+                                key={res}
+                                type="button"
+                                onClick={() => setSimRes(res)}
+                                className={`btn-motion py-1.5 rounded-xl text-xs font-extrabold ${
+                                  simRes === res
+                                    ? 'bg-orange-500 text-slate-950'
+                                    : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-300'
+                                }`}
+                              >
+                                {res}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-2.5">
+                          <div className="p-3 rounded-2xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                            <div className="text-[11px] text-slate-400">FPS Estimados</div>
+                            <div className="text-base font-black text-orange-400">{buildSummary.estimatedFps} FPS</div>
+                          </div>
+                          <div className="p-3 rounded-2xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                            <div className="text-[11px] text-slate-400">Índice IA / Cómputo</div>
+                            <div className="text-base font-black text-purple-400">{buildSummary.aiScore}/100</div>
+                          </div>
+                        </div>
+
+                        <div className="max-h-52 overflow-y-auto space-y-1.5 pr-1 text-xs">
+                          {Object.entries(selectedParts).map(([k, p]) => (
+                            <div key={k} className="flex items-center justify-between gap-2 py-1 border-b border-slate-200/50 dark:border-slate-800/60">
+                              <span className="truncate text-slate-600 dark:text-slate-300">{p.name}</span>
+                              <span className="font-bold shrink-0">{p.price} €</span>
+                            </div>
+                          ))}
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() =>
+                            addToCart({
+                              id: `custom-${buildSummary.total}-${Date.now()}`,
+                              name: `PC a Medida (${selectedParts.cpu.name} + ${selectedParts.gpu.name})`,
+                              price: buildSummary.total,
+                              photo: selectedParts.case.photo,
+                            })
+                          }
+                          className="btn-motion w-full py-3 rounded-2xl bg-gradient-to-r from-blue-900 via-purple-800 to-orange-500 text-white text-xs font-black shadow"
+                        >
+                          Añadir PC al Carrito · {buildSummary.total} €
+                        </button>
+                      </div>
+                    </aside>
+                  </div>
+                </div>
+              )}
+
+              {/* ASESOR IA */}
+              {activeTab === 'ia' && (
+                <div className="space-y-6">
+                  <TabMotionStrip tag="ASESOR IA · RECOMENDACIÓN, FOTOS Y COMPONENTES" accent="blue" />
+
+                  <div className="card-motion rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/75 p-5 space-y-4">
+                    <div className="flex flex-wrap gap-2">
+                      {['Gaming 4K', 'IA y Edición 3D', 'Oficina y Trabajo'].map((sug) => (
+                        <button
+                          key={sug}
+                          type="button"
+                          onClick={() => handleSendAiPrompt(sug)}
+                          className="btn-motion px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold hover:border-orange-500/40"
+                        >
+                          {sug}
+                        </button>
+                      ))}
+                    </div>
+
+                    <div className="space-y-4 max-h-[480px] overflow-y-auto pr-1">
+                      {aiMessages.map((msg) => (
+                        <div
+                          key={msg.id}
+                          className={`rounded-2xl p-4 space-y-3 ${
+                            msg.role === 'user'
+                              ? 'bg-orange-500/15 border border-orange-500/30 ml-auto max-w-xl'
+                              : 'bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800'
+                          }`}
+                        >
+                          <div className="text-xs sm:text-sm leading-relaxed">{msg.text}</div>
+                      {msg.sources && msg.sources.length > 0 && (
+                        <div className="flex flex-wrap gap-1.5 pt-1">
+                          {msg.sources.slice(0, 4).map((src, sIdx) => (
+                            <a
+                              key={`${src.uri}-${sIdx}`}
+                              href={src.uri}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 text-[11px] font-bold text-blue-400 hover:underline truncate max-w-[260px]"
+                            >
+                              {src.title}
+                            </a>
+                          ))}
+                        </div>
+                      )}
+                      {msg.recommendedPcs && msg.recommendedPcs.length > 0 && (
+                        <div className="grid sm:grid-cols-2 gap-3 pt-1">
+                          {msg.recommendedPcs.map((item, rIdx) => {
+                            const isPc = typeof item.photoIndex === 'number';
+                            const visual = isPc ? getPcPhotoStyle(item.photoIndex) : null;
+                            const imgSrc = isPc ? visual.src : item.photo;
+                            return (
+                              <div
+                                key={`${item.id}-${rIdx}`}
+                                className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden flex flex-col justify-between"
+                              >
+                                <div>
+                                  <div className="h-32 overflow-hidden bg-slate-900">
+                                    <SafeImg
+                                      src={imgSrc}
+                                      alt={item.name}
+                                      style={isPc ? visual.style : {}}
+                                      fallbackText={item.name}
+                                    />
+                                  </div>
+                                  <div className="p-3 space-y-1.5">
+                                    <div className="text-xs font-black">{item.name}</div>
+                                    <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                                      {Array.isArray(item.partsSummary)
+                                        ? item.partsSummary.join(' · ')
+                                        : item.spec || item.category}
+                                    </div>
+                                    <div className="text-sm font-black text-orange-400">{item.price} €</div>
+                                  </div>
+                                </div>
+                                <div className="p-3 pt-0 flex gap-1.5">
+                                  {isPc && (
+                                    <button
+                                      type="button"
+                                      onClick={() => loadPcIntoConfigurator(item)}
+                                      className="btn-motion flex-1 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-[11px] font-extrabold"
+                                    >
+                                      Configurar
+                                    </button>
+                                  )}
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      addToCart({ id: item.id, name: item.name, price: item.price, photo: imgSrc })
+                                    }
+                                    className="btn-motion flex-1 py-2 rounded-xl bg-orange-500 hover:bg-orange-400 text-slate-950 text-[11px] font-black"
+                                  >
+                                    Comprar
+                                  </button>
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      )}
+                        </div>
+                      ))}
+                      {aiThinking && (
+                        <div className="rounded-2xl p-3.5 bg-slate-100 dark:bg-slate-950 border border-purple-500/30 flex items-center gap-3 text-xs font-bold text-purple-300">
+                          <span className="w-2.5 h-2.5 rounded-full bg-orange-400 orbit-dot" />
+                          <span>{aiStepLabel}</span>
+                        </div>
+                      )}
+                    </div>
+
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        handleSendAiPrompt();
+                      }}
+                      className="flex flex-wrap gap-2 pt-2 border-t border-slate-200 dark:border-slate-800"
+                    >
+                      <select
+                        value={aiImagePreset}
+                        onChange={(e) => setAiImagePreset(e.target.value)}
+                        className="px-3 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-xs font-bold"
+                      >
+                        <option value="setup-gaming">Ref: Setup Gaming</option>
+                        <option value="setup-studio">Ref: Edición / IA</option>
+                        <option value="setup-mini">Ref: Compacto</option>
+                      </select>
+                      <input
+                        type="text"
+                        value={aiPrompt}
+                        onChange={(e) => setAiPrompt(e.target.value)}
+                        placeholder="Escribe qué PC buscas (ej. 4K, edición, IA local, oficina)..."
+                        className="flex-1 min-w-[200px] px-4 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-xs"
+                      />
+                      <button
+                        type="submit"
+                        className="btn-motion px-5 py-2.5 rounded-2xl bg-orange-500 hover:bg-orange-400 text-slate-950 text-xs font-black"
+                      >
+                        Consultar IA
+                      </button>
+                    </form>
+                  </div>
+                </div>
+              )}
+
+              {/* COLECCIÓN DE PCs */}
+              {activeTab === 'pcs' && (
+                <div className="space-y-6">
+                  <TabMotionStrip tag={`COLECCIÓN DE ${ALL_PCS.length} PCs CON IMAGEN DISTINTA`} accent="orange" />
+
+                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/75 p-4">
+                    <input
+                      type="text"
+                      value={pcSearch}
+                      onChange={(e) => setPcSearch(e.target.value)}
+                      placeholder="Buscar por modelo, CPU, GPU o uso..."
+                      className="field-motion flex-1 min-w-[220px] px-4 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-xs"
+                    />
+                    <span className="text-motion text-xs font-bold text-slate-400">
+                      Mostrando {visiblePcs.length} de {filteredPcs.length}
+                    </span>
+                  </div>
+
+                  <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {visiblePcs.map((pc, idx) => {
+                      const visual = getPcPhotoStyle(pc.photoIndex);
+                      return (
+                        <div
+                          key={pc.id}
+                          style={{ animationDelay: `${(idx % 6) * 0.2}s` }}
+                          className="card-motion rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/75 overflow-hidden flex flex-col justify-between"
+                        >
+                          <div>
+                            <div className="h-44 overflow-hidden bg-slate-900">
+                              <SafeImg
+                                src={visual.src}
+                                alt={pc.name}
+                                style={visual.style}
+                                fallbackText={pc.name}
+                              />
+                            </div>
+                            <div className="p-4 space-y-2">
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="text-[10px] font-bold text-slate-400">{visual.serial}</span>
+                                <span className="text-sm font-black text-orange-400">{pc.price} €</span>
+                              </div>
+                              <h3 className="text-sm font-black">{pc.name}</h3>
+                              <p className="text-xs text-slate-500 dark:text-slate-400">{pc.role}</p>
+                              <p className="text-[11px] text-slate-400">{pc.partsSummary.join(' · ')}</p>
+                            </div>
+                          </div>
+                          <div className="p-4 pt-0 flex gap-2">
+                            <button
+                              type="button"
+                              onClick={() => setMediaModal({ ...pc, photo: visual.src })}
+                              className="btn-motion px-3 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-bold"
+                            >
+                              Ver
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => addToCart({ id: pc.id, name: pc.name, price: pc.price, photo: visual.src })}
+                              className="btn-motion flex-1 py-2 rounded-xl bg-orange-500 hover:bg-orange-400 text-slate-950 text-xs font-black"
+                            >
+                              Añadir al Carrito
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  {pcLimit < filteredPcs.length && (
+                    <div className="text-center">
+                      <button
+                        type="button"
+                        onClick={() => setPcLimit((l) => l + 12)}
+                        className="btn-motion px-6 py-3 rounded-2xl bg-slate-200 dark:bg-slate-800 text-xs font-black"
+                      >
+                        Ver más PCs (+12)
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* CATÁLOGO */}
+              {activeTab === 'catalogo' && (
+                <div className="space-y-6">
+                  <TabMotionStrip tag={`CATÁLOGO · ${FULL_CATALOG.length} PRODUCTOS Y DISPOSITIVOS`} accent="purple" />
+
+                  <div className="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/75 p-4 space-y-3">
+                    <div className="flex flex-wrap gap-1.5">
+                      {['Todos', 'Móviles', 'Tablets', 'Teles', 'Portátiles', 'Libros Digitales', 'Periféricos'].map(
+                        (cat) => (
+                          <button
+                            key={cat}
+                            type="button"
+                            onClick={() => {
+                              setCatalogCategory(cat);
+                              setCatalogLimit(15);
+                            }}
+                            className={`btn-motion px-3 py-1.5 rounded-xl text-xs font-extrabold ${
+                              catalogCategory === cat
+                                ? 'bg-orange-500 text-slate-950'
+                                : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+                            }`}
+                          >
+                            {cat}
+                          </button>
+                        )
+                      )}
+                    </div>
+                    <input
+                      type="text"
+                      value={catalogSearch}
+                      onChange={(e) => setCatalogSearch(e.target.value)}
+                      placeholder="Buscar móvil, tablet, tele, portátil, libro digital o periférico..."
+                      className="field-motion w-full px-4 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-xs"
+                    />
+                  </div>
+
+                  <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {visibleCatalog.map((item, idx) => (
+                      <div
+                        key={item.id}
+                        style={{ animationDelay: `${(idx % 6) * 0.2}s` }}
+                        className="card-motion rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/75 overflow-hidden flex flex-col justify-between"
+                      >
+                        <div>
+                          <div className="h-44 overflow-hidden bg-slate-900">
+                            <SafeImg src={item.photo} alt={item.name} fallbackText={item.name} />
+                          </div>
+                          <div className="p-4 space-y-1.5">
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-[11px] font-bold text-purple-400">{item.category}</span>
+                              <span className="text-sm font-black text-orange-400">{item.price} €</span>
+                            </div>
+                            <h3 className="text-sm font-black">{item.name}</h3>
+                            <p className="text-xs text-slate-500 dark:text-slate-400">{item.spec}</p>
+                          </div>
+                        </div>
+                        <div className="p-4 pt-0 flex gap-2">
+                          <button
+                            type="button"
+                            onClick={() => setMediaModal(item)}
+                            className="btn-motion px-3 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-bold"
+                          >
+                            Ver
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => addToCart({ id: item.id, name: item.name, price: item.price, photo: item.photo })}
+                            className="btn-motion flex-1 py-2 rounded-xl bg-orange-500 hover:bg-orange-400 text-slate-950 text-xs font-black"
+                          >
+                            Añadir al Carrito
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  {catalogLimit < filteredCatalog.length && (
+                    <div className="text-center">
+                      <button
+                        type="button"
+                        onClick={() => setCatalogLimit((l) => l + 15)}
+                        className="btn-motion px-6 py-3 rounded-2xl bg-slate-200 dark:bg-slate-800 text-xs font-black"
+                      >
+                        Ver más productos (+15)
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* TALLERES */}
+              {activeTab === 'talleres' && (
+                <div className="space-y-6">
+                  <TabMotionStrip tag="TALLERES Y CURSOS · TURNOS ESPECÍFICOS Y RESERVA" accent="blue" />
+
+                  <div className="grid lg:grid-cols-3 gap-5">
+                    {WORKSHOPS.map((ws, idx) => {
+                      const activeSlotId = selectedSlotByWorkshop[ws.id] || ws.slots[0].id;
+                      const activeSlot = ws.slots.find((s) => s.id === activeSlotId) || ws.slots[0];
+                      const custom = customBookingByWorkshop[ws.id] || {};
+
+                      return (
+                        <div
+                          key={ws.id}
+                          style={{ animationDelay: `${idx * 0.25}s` }}
+                          className="card-motion rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/75 overflow-hidden flex flex-col justify-between"
+                        >
+                          <div>
+                            <div className="h-40 overflow-hidden bg-slate-900">
+                              <SafeImg src={ws.photo} alt={ws.title} fallbackText={ws.title} />
+                            </div>
+                            <div className="p-4 space-y-3">
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="text-[11px] font-bold text-blue-400">{ws.level}</span>
+                                <span className="text-sm font-black text-orange-400">{ws.price} €</span>
+                              </div>
+                              <h3 className="text-sm font-black">{ws.title}</h3>
+
+                              <div className="space-y-1.5">
+                                <div className="text-[11px] font-bold text-slate-400">Turnos disponibles:</div>
+                                {ws.slots.map((sl) => (
+                                  <button
+                                    key={sl.id}
+                                    type="button"
+                                    onClick={() =>
+                                      setSelectedSlotByWorkshop((prev) => ({ ...prev, [ws.id]: sl.id }))
+                                    }
+                                    className={`btn-motion w-full text-left p-2 rounded-xl border text-[11px] transition ${
+                                      activeSlot.id === sl.id
+                                        ? 'border-orange-500 bg-orange-500/15 font-extrabold'
+                                        : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60'
+                                    }`}
+                                  >
+                                    {sl.day} {sl.date} · {sl.time} ({sl.room})
+                                  </button>
+                                ))}
+                              </div>
+
+                              <div className="space-y-2 pt-1">
+                                <input
+                                  type="text"
+                                  value={custom.name ?? ''}
+                                  onChange={(e) =>
+                                    setCustomBookingByWorkshop((prev) => ({
+                                      ...prev,
+                                      [ws.id]: { ...prev[ws.id], name: e.target.value },
+                                    }))
+                                  }
+                                  placeholder="Nombre de reserva"
+                                  className="field-motion w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-xs"
+                                />
+                                <div className="grid grid-cols-2 gap-2">
+                                  <input
+                                    type="date"
+                                    value={custom.date ?? activeSlot.date}
+                                    onChange={(e) =>
+                                      setCustomBookingByWorkshop((prev) => ({
+                                        ...prev,
+                                        [ws.id]: { ...prev[ws.id], date: e.target.value },
+                                      }))
+                                    }
+                                    className="field-motion px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-xs"
+                                  />
+                                  <input
+                                    type="text"
+                                    value={custom.time ?? activeSlot.time}
+                                    onChange={(e) =>
+                                      setCustomBookingByWorkshop((prev) => ({
+                                        ...prev,
+                                        [ws.id]: { ...prev[ws.id], time: e.target.value },
+                                      }))
+                                    }
+                                    placeholder="Hora"
+                                    className="field-motion px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-xs"
+                                  />
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+
+                          <div className="p-4 pt-0 flex gap-2">
+                            <button
+                              type="button"
+                              onClick={() => reserveWorkshop(ws)}
+                              className="btn-motion flex-1 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-400 text-slate-950 text-xs font-black"
+                            >
+                              Reservar Plaza
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                addToCart({
+                                  id: `${ws.id}-${activeSlot.id}`,
+                                  name: `${ws.title} (${activeSlot.date} · ${activeSlot.time})`,
+                                  price: ws.price,
+                                  photo: ws.photo,
+                                })
+                              }
+                              className="btn-motion px-3 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-bold"
+                            >
+                              + Carrito
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  {workshopBookings.length > 0 && (
+                    <div className="card-motion rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/75 p-5 space-y-2">
+                      <h3 className="text-sm font-black">Reservas registradas ({workshopBookings.length})</h3>
+                      <div className="grid sm:grid-cols-2 gap-2.5">
+                        {workshopBookings.map((b) => (
+                          <div
+                            key={b.id}
+                            className="p-3 rounded-2xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs"
+                          >
+                            <div className="font-black text-orange-400">{b.name}</div>
+                            <div className="font-bold">{b.workshopTitle}</div>
+                            <div className="text-slate-400">
+                              {b.date} · {b.time} · {b.room}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* TOP COMPRADORES Y PREMIOS */}
+              {activeTab === 'top-premios' && (
+                <div className="space-y-6">
+                  <TabMotionStrip tag="TOP COMPRADORES Y PREMIOS POR RETOS" accent="orange" />
+
+                  <div className="grid lg:grid-cols-2 gap-6">
+                    <div className="card-motion rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/75 p-5 space-y-3">
+                      <h2 className="text-base font-black">Top Compradores</h2>
+                      {TOP_BUYERS.map((buyer, i) => (
+                        <div
+                          key={buyer.name}
+                          className="flex items-center justify-between gap-3 p-3 rounded-2xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800"
+                        >
+                          <div>
+                            <div className="text-xs font-black">
+                              #{i + 1} · {buyer.name} ({buyer.city})
+                            </div>
+                            <div className="text-[11px] text-slate-400">
+                              {buyer.orders} pedidos · {buyer.badge}
+                            </div>
+                          </div>
+                          <span className="text-xs font-black text-orange-400">{buyer.spend}</span>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="card-motion rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/75 p-5 space-y-3">
+                      <h2 className="text-base font-black">Premios y Códigos</h2>
+                      {PRIZES.map((pr) => (
+                        <div
+                          key={pr.id}
+                          className="p-3.5 rounded-2xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-1.5"
+                        >
+                          <div className="text-xs font-black text-orange-400">{pr.title}</div>
+                          <div className="text-[11px] font-bold">{pr.req}</div>
+                          <p className="text-[11px] text-slate-400">{pr.desc}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* DONACIONES */}
+              {activeTab === 'donaciones' && (
+                <div className="space-y-6">
+                  <TabMotionStrip tag="DONACIONES · APOYO EDUCATIVO Y REUTILIZACIÓN" accent="purple" />
+
+                  <div className="grid lg:grid-cols-12 gap-6">
+                    <form
+                      onSubmit={submitDonation}
+                      className="card-motion lg:col-span-7 rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/75 p-5 space-y-4"
+                    >
+                      <h2 className="text-base font-black">Colabora con una Iniciativa</h2>
+                      <div className="grid sm:grid-cols-2 gap-2.5">
+                        {DONATION_CAUSES.map((c) => (
+                          <button
+                            key={c.id}
+                            type="button"
+                            onClick={() => setDonationCause(c.id)}
+                            className={`btn-motion p-3 rounded-2xl border text-left transition ${
+                              donationCause === c.id
+                                ? 'border-orange-500 bg-orange-500/15'
+                                : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60'
+                            }`}
+                          >
+                            <div className="text-xs font-black">{c.name}</div>
+                            <div className="text-[11px] text-orange-400 font-bold mt-1">
+                              Recaudado: {c.raised} €
+                            </div>
+                          </button>
+                        ))}
+                      </div>
+
+                      <div className="grid sm:grid-cols-2 gap-3">
+                        <input
+                          type="text"
+                          value={donationDonor}
+                          onChange={(e) => setDonationDonor(e.target.value)}
+                          placeholder="Tu nombre (opcional)"
+                          className="field-motion px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-xs"
+                        />
+                        <input
+                          type="number"
+                          min="1"
+                          value={donationAmount}
+                          onChange={(e) => setDonationAmount(e.target.value)}
+                          placeholder="Importe (€)"
+                          className="field-motion px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-xs"
+                        />
+                      </div>
+
+                      <button
+                        type="submit"
+                        className="btn-motion px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-900 via-purple-800 to-orange-500 text-white text-xs font-black"
+                      >
+                        Donar {donationAmount || 0} €
+                      </button>
+                    </form>
+
+                    <div className="card-motion lg:col-span-5 rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/75 p-5 space-y-3">
+                      <h3 className="text-sm font-black">Aportaciones Recientes</h3>
+                      {donationsLog.map((d) => (
+                        <div
+                          key={d.id}
+                          className="p-3 rounded-2xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 text-xs"
+                        >
+                          <div>
+                            <div className="font-black">{d.donor}</div>
+                            <div className="text-[11px] text-slate-400">{d.cause}</div>
+                          </div>
+                          <span className="font-black text-orange-400">+{d.amount} €</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* CARRITO */}
+              {activeTab === 'carrito' && (
+                <div className="space-y-6">
+                  <TabMotionStrip tag="CARRITO · KINETIC ID, CUPONES Y PAGO" accent="orange" />
+
+                  <div className="grid lg:grid-cols-12 gap-6">
+                    <div className="lg:col-span-7 space-y-4">
+                      <div className="card-motion rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/75 p-5 space-y-3">
+                        <h2 className="text-base font-black">Artículos en el Carrito</h2>
+                        {cart.length === 0 ? (
+                          <p className="text-xs text-slate-400 py-4">Tu carrito está vacío.</p>
+                        ) : (
+                          cart.map((item) => (
+                            <div
+                              key={item.id}
+                              className="flex items-center justify-between gap-3 p-3 rounded-2xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800"
+                            >
+                              <div className="flex items-center gap-3 min-w-0">
+                                <div className="w-14 h-12 rounded-xl overflow-hidden bg-slate-900 shrink-0">
+                                  <SafeImg src={item.photo} alt={item.name} fallbackText={item.name} />
+                                </div>
+                                <div className="min-w-0">
+                                  <div className="text-xs font-black truncate">{item.name}</div>
+                                  <div className="text-xs font-bold text-orange-400">{item.price} €</div>
+                                </div>
+                              </div>
+                              <div className="flex items-center gap-1.5 shrink-0">
+                                <button
+                                  type="button"
+                                  onClick={() => updateQty(item.id, -1)}
+                                  className="btn-motion w-7 h-7 rounded-lg bg-slate-200 dark:bg-slate-800 text-xs font-black"
+                                >
+                                  -
+                                </button>
+                                <span className="w-6 text-center text-xs font-extrabold">{item.qty}</span>
+                                <button
+                                  type="button"
+                                  onClick={() => updateQty(item.id, 1)}
+                                  className="btn-motion w-7 h-7 rounded-lg bg-slate-200 dark:bg-slate-800 text-xs font-black"
+                                >
+                                  +
+                                </button>
+                              </div>
+                            </div>
+                          ))
+                        )}
+                      </div>
+
+                      <div className="card-motion rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/75 p-5 space-y-3">
+                        <h3 className="text-sm font-black">KINETIC ID</h3>
+                        {kineticUser ? (
+                          <div className="flex items-center justify-between gap-2 text-xs">
+                            <span>
+                              Sesión iniciada como <strong>{kineticUser.name}</strong> ({kineticUser.email})
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => setKineticUser(null)}
+                              className="btn-motion px-3 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-800 font-bold"
+                            >
+                              Cerrar sesión
+                            </button>
+                          </div>
+                        ) : (
+                          <div className="grid sm:grid-cols-3 gap-2">
+                            <input
+                              type="text"
+                              value={authName}
+                              onChange={(e) => setAuthName(e.target.value)}
+                              placeholder="Nombre"
+                              className="field-motion px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-xs"
+                            />
+                            <input
+                              type="email"
+                              value={authEmail}
+                              onChange={(e) => setAuthEmail(e.target.value)}
+                              placeholder="Correo electrónico"
+                              className="field-motion px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-xs"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => {
+                                if (!authName.trim() || !authEmail.trim()) {
+                                  showToast('Completa nombre y correo.');
+                                  return;
+                                }
+                                setKineticUser({ name: authName.trim(), email: authEmail.trim() });
+                                showToast(`Bienvenido, ${authName.trim()}.`);
+                              }}
+                              className="btn-motion py-2 px-3 rounded-xl bg-purple-600 text-white text-xs font-black"
+                            >
+                              Entrar / Crear ID
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="lg:col-span-5 card-motion rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/75 p-5 space-y-4 h-fit">
+                      <h3 className="text-base font-black">Resumen y Pago</h3>
+
+                      <div className="flex gap-2">
+                        <input
+                          type="text"
+                          value={couponInput}
+                          onChange={(e) => setCouponInput(e.target.value)}
+                          placeholder="Código (KINETIC10, GAMER15, LAB50)"
+                          className="field-motion flex-1 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-xs uppercase"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => applyCoupon(couponInput)}
+                          className="btn-motion px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-black"
+                        >
+                          Aplicar
+                        </button>
+                      </div>
+
+                      <div className="space-y-2 pt-1">
+                        <input
+                          type="text"
+                          value={cardNumber}
+                          onChange={(e) => setCardNumber(e.target.value)}
+                          placeholder="Número de tarjeta (0000 0000 0000 0000)"
+                          className="field-motion w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-xs"
+                        />
+                        <div className="grid grid-cols-2 gap-2">
+                          <input
+                            type="text"
+                            value={cardExpiry}
+                            onChange={(e) => setCardExpiry(e.target.value)}
+                            placeholder="MM/AA"
+                            className="field-motion px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-xs"
+                          />
+                          <input
+                            type="text"
+                            value={cardCvc}
+                            onChange={(e) => setCardCvc(e.target.value)}
+                            placeholder="CVC"
+                            className="field-motion px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-xs"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="space-y-1.5 pt-2 border-t border-slate-200 dark:border-slate-800 text-xs">
+                        <div className="flex justify-between">
+                          <span className="text-slate-400">Subtotal</span>
+                          <span className="font-bold">{cartSubtotal} €</span>
+                        </div>
+                        {appliedCoupon && (
+                          <div className="flex justify-between text-emerald-400">
+                            <span>Descuento ({appliedCoupon.code})</span>
+                            <span className="font-bold">-{cartDiscount} €</span>
+                          </div>
+                        )}
+                        <div className="flex justify-between text-sm font-black pt-1">
+                          <span>Total</span>
+                          <span className="text-orange-400">{cartFinalTotal} €</span>
+                        </div>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (cart.length === 0) {
+                            showToast('Añade algún artículo al carrito antes de tramitar.');
+                            return;
+                          }
+                          showToast(`Pedido tramitado por ${cartFinalTotal} €. ¡Gracias por tu compra!`);
+                          setCart([]);
+                          setAppliedCoupon(null);
+                          setCouponInput('');
+                        }}
+                        className="btn-motion w-full py-3 rounded-2xl bg-gradient-to-r from-blue-900 via-purple-800 to-orange-500 text-white text-xs font-black shadow"
+                      >
+                        Tramitar Pedido · {cartFinalTotal} €
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          </main>
+
+          {/* Modal de vista previa */}
+          {mediaModal && (
+            <div
+              onClick={() => setMediaModal(null)}
+              className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4"
+            >
+              <div
+                onClick={(e) => e.stopPropagation()}
+                className="max-w-lg w-full rounded-3xl border border-slate-700 bg-slate-900 text-slate-100 overflow-hidden shadow-2xl"
+              >
+                <div className="h-60 bg-slate-950 overflow-hidden">
+                  <SafeImg
+                    src={mediaModal.photo}
+                    alt={mediaModal.name}
+                    style={
+                      typeof mediaModal.photoIndex === 'number'
+                        ? getPcPhotoStyle(mediaModal.photoIndex).style
+                        : {}
+                    }
+                    fallbackText={mediaModal.name}
+                  />
+                </div>
+                <div className="p-5 space-y-3">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <h3 className="text-base font-black">{mediaModal.name}</h3>
+                      <p className="text-xs text-slate-400">
+                        {mediaModal.role || mediaModal.spec || mediaModal.category}
+                      </p>
+                    </div>
+                    <span className="text-base font-black text-orange-400">{mediaModal.price} €</span>
+                  </div>
+                  <div className="flex justify-end gap-2 pt-2">
+                    <button
+                      type="button"
+                      onClick={() => setMediaModal(null)}
+                      className="btn-motion px-4 py-2 rounded-xl bg-slate-800 text-xs font-bold"
+                    >
+                      Cerrar
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        addToCart({
+                          id: mediaModal.id,
+                          name: mediaModal.name,
+                          price: mediaModal.price,
+                          photo: mediaModal.photo,
+                        });
+                        setMediaModal(null);
+                      }}
+                      className="btn-motion px-4 py-2 rounded-xl bg-orange-500 text-slate-950 text-xs font-black"
+                    >
+                      Añadir al Carrito
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
